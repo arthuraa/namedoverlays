@@ -37,5 +37,23 @@
           l3build check -q || { cat build/test/*.diff 2>/dev/null; exit 1; }
           touch $out
         '';
-      });
+      }) // {
+        # The CI matrix used by .github/workflows/nix-github-actions.yml: one
+        # job per check and runner.  See github.com/actions/runner-images when
+        # these labels retire.
+        githubActions = let
+          runners = {
+            x86_64-linux = "ubuntu-26.04";
+            aarch64-linux = "ubuntu-26.04-arm";
+            aarch64-darwin = "macos-26";
+          };
+        in {
+          matrix.include = nixpkgs.lib.concatLists (nixpkgs.lib.mapAttrsToList
+            (system: os: map (name: {
+              inherit name system os;
+              attr = "checks.${system}.\"${name}\"";
+            }) (builtins.attrNames self.checks.${system}))
+            runners);
+        };
+      };
 }

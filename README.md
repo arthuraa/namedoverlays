@@ -67,6 +67,8 @@ The development sources also contain a Nix flake and an
 
 - `nix develop` gives a shell with a TeX Live containing everything needed.
 - `l3build check` runs the regression tests (also `nix flake check`).
+  GitHub Actions runs the flake checks on Linux (x86-64 and ARM) and macOS
+  for every pull request.
 - `l3build doc` typesets the example and the documentation.
 - `l3build ctan` runs the tests and builds `namedoverlays-ctan.zip` for
   upload to CTAN.
