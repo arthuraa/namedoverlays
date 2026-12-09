@@ -58,6 +58,10 @@ Maintainer of this work is Arthur Azevedo de Amorim.
 
 ## Development
 
+The source code is developed at
+<https://github.com/arthuraa/namedoverlays>.  Please report bugs and
+suggestions there.
+
 The development sources also contain a Nix flake and an
 [l3build](https://ctan.org/pkg/l3build) test suite:
 
