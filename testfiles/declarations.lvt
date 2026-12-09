@@ -1,0 +1,79 @@
+% Invalid declarations are reported, and the package recovers from them.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+% An empty list of children is an error; the overlay gets one slide.
+\BEGINTEST{empty list of children}
+  \overlays{a, c={}, d, e=, f={ , }}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{c}\SPEC{d}\SPEC{e}\SPEC{f}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+% The error message gives the full path.
+\BEGINTEST{nested empty list of children}
+  \overlays{a={b={}, c}}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/b}\SPEC{a/c}
+  \end{frame}
+\ENDTEST
+
+% A repeated name is an error; the repetition is ignored and takes no slide.
+\BEGINTEST{duplicate names}
+  \overlays{dup, other, dup}
+  \begin{frame}\SLIDE
+    \SPEC{dup}\SPEC{other}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{nested duplicate names}
+  \overlays{a={x, x={y}}, b={x}}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/x}\SPEC{b/x}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+% Several \overlays before one frame form a single declaration.
+\BEGINTEST{duplicate names across \protect\overlays\space calls}
+  \overlays{a, b}
+  \overlays{b}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{b}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+% The same name can be used under different parents and in different frames.
+\BEGINTEST{same name in different places}
+  \overlays{x, a={x}}
+  \begin{frame}\SLIDE
+    \SPEC{x}\SPEC{a/x}
+  \end{frame}
+  \overlays{x}
+  \begin{frame}\SLIDE
+    \SPEC{x}
+  \end{frame}
+\ENDTEST
+
+% An empty declaration is an error; the frame gets one slide.
+\BEGINTEST{empty declaration}
+  \overlays{}
+  \begin{frame}\SLIDE
+    \SPEC{}
+  \end{frame}
+\ENDTEST
+
+% Slashes separate the parts of a path, so they cannot appear in names.  The
+% declaration is ignored, and no further error is reported about the parent
+% becoming empty.  Other empty overlays are still reported.
+\BEGINTEST{slash in a declared name}
+  \overlays{x/y, z, a={b/c}, d={}}
+  \begin{frame}\SLIDE
+    \SPEC{z}\SPEC{a}\SPEC{d}
+  \end{frame}
+\ENDTEST
+
+\END

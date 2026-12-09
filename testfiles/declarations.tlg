@@ -1,0 +1,142 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: empty list of children
+============================================================
+! Package namedoverlays Error: Overlay `c' has an empty list of children.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+To declare an overlay that takes a single slide, write its name without `='. It is treated as a single slide.
+! Package namedoverlays Error: Overlay `e' has an empty list of children.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+To declare an overlay that takes a single slide, write its name without `='. It is treated as a single slide.
+! Package namedoverlays Error: Overlay `f' has an empty list of children.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+To declare an overlay that takes a single slide, write its name without `='. It is treated as a single slide.
+--- frame 1, slide 1
+ol(a) = {1}-{1}
+ol(c) = {2}-{2}
+ol(d) = {3}-{3}
+ol(e) = {4}-{4}
+ol(f) = {5}-{5}
+ol() = {1}-{5}
+[1
+]
+============================================================
+============================================================
+TEST 2: nested empty list of children
+============================================================
+! Package namedoverlays Error: Overlay `a/b' has an empty list of children.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+To declare an overlay that takes a single slide, write its name without `='. It is treated as a single slide.
+--- frame 2, slide 1
+ol(a) = {1}-{2}
+ol(a/b) = {1}-{1}
+ol(a/c) = {2}-{2}
+[2
+]
+============================================================
+============================================================
+TEST 3: duplicate names
+============================================================
+! Package namedoverlays Error: Overlay `dup' declared more than once.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+The repeated declaration is ignored.
+--- frame 3, slide 1
+ol(dup) = {1}-{1}
+ol(other) = {2}-{2}
+ol() = {1}-{2}
+[3
+]
+============================================================
+============================================================
+TEST 4: nested duplicate names
+============================================================
+! Package namedoverlays Error: Overlay `a/x' declared more than once.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+The repeated declaration is ignored.
+--- frame 4, slide 1
+ol(a) = {1}-{1}
+ol(a/x) = {1}-{1}
+ol(b/x) = {2}-{2}
+ol() = {1}-{2}
+[4
+]
+============================================================
+============================================================
+TEST 5: duplicate names across \protect \overlays \space calls
+============================================================
+! Package namedoverlays Error: Overlay `b' declared more than once.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+The repeated declaration is ignored.
+--- frame 5, slide 1
+ol(a) = {1}-{1}
+ol(b) = {2}-{2}
+ol() = {1}-{2}
+[5
+]
+============================================================
+============================================================
+TEST 6: same name in different places
+============================================================
+--- frame 6, slide 1
+ol(x) = {1}-{1}
+ol(a/x) = {2}-{2}
+[6
+]
+--- frame 7, slide 1
+ol(x) = {1}-{1}
+[7
+]
+============================================================
+============================================================
+TEST 7: empty declaration
+============================================================
+! Package namedoverlays Error: \overlays declares no overlays.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+The frame is treated as having a single slide.
+--- frame 8, slide 1
+ol() = {1}-{1}
+[8
+]
+============================================================
+============================================================
+TEST 8: slash in a declared name
+============================================================
+! Package namedoverlays Error: Overlay name `x/y' contains a slash.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+Slashes separate the parts of a path, as in \ol{a/b}. To declare a child "b" of "a", write a={b}. This declaration is ignored.
+! Package namedoverlays Error: Overlay name `a/b/c' contains a slash.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+Slashes separate the parts of a path, as in \ol{a/b}. To declare a child "b" of "a", write a={b}. This declaration is ignored.
+! Package namedoverlays Error: Overlay `d' has an empty list of children.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+To declare an overlay that takes a single slide, write its name without `='. It is treated as a single slide.
+--- frame 9, slide 1
+ol(z) = {1}-{1}
+ol(a) = {2}-{2}
+ol(d) = {3}-{3}
+[9
+]
+============================================================

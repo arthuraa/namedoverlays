@@ -8,6 +8,4 @@ Development
 -----------
 
 `nix develop` gives a shell with a TeX Live containing everything needed.
-Run the regression tests with `l3build check` (or `nix flake check`).  The
-`testfiles/issue-*` tests record the current (incorrect) behaviour of known
-issues.
+Run the regression tests with `l3build check` (or `nix flake check`).

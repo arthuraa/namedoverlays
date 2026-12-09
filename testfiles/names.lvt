@@ -1,5 +1,4 @@
-% KNOWN ISSUES: naming and referring to overlays.  The .tlg records the
-% current behaviour.
+% Naming and referring to overlays.
 \input{regression-test}
 \documentclass{beamer}
 \usepackage{namedoverlays}
@@ -7,14 +6,25 @@
 \begin{document}
 \START
 
-% pgfkeys trims spaces around names when declaring, but \ol does not.
-% EXPECTED: all three references resolve to {1}-{1}.
-% CURRENT:  only the one without surrounding spaces does; the others raise
-%           an unknown overlay error.
-\BEGINTEST{spaces around names in references}
-  \overlays{  first step  , second}
+% Spaces around names are ignored, both in declarations and in references,
+% including around the slashes of a path.  Spaces inside names matter (but
+% TeX turns several spaces into one).
+\BEGINTEST{spaces around names}
+  \overlays{  first step  , second = {  a  ,  b c  } }
   \begin{frame}\SLIDE
-    \SPEC{first step}\SPEC{ first step}\SPEC{first step }\SPEC{second}
+    \SPEC{first step}\SPEC{ first step}\SPEC{first step }\SPEC{first   step}
+    \SPEC{second}\SPEC{ second / a }\SPEC{second/b c}\SPEC{ second/ b c }
+    \SPEC{ }
+    \SPECTO{ first step }{ second / a }
+    \TRACE{second/b c}{\ol{ second / b c }}
+  \end{frame}
+\ENDTEST
+
+% Spaces inside names are not ignored.
+\BEGINTEST{spaces inside names}
+  \overlays{first step}
+  \begin{frame}\SLIDE
+    \SPEC{firststep}
   \end{frame}
 \ENDTEST
 
@@ -29,8 +39,8 @@
 % Beamer decides how many slides a frame has by looking at the overlay
 % specifications that are actually used.  Declared leaves that are never
 % referenced do not produce slides.
-% EXPECTED (arguably): the frame has as many slides as declared leaves.
-% CURRENT:  the frame has two slides.
+% KNOWN LIMITATION: arguably, the frame should have as many slides as declared
+% leaves.  Currently, it has two slides.
 \BEGINTEST{unreferenced trailing leaves}
   \overlays{a, b, c, d}
   \begin{frame}\SLIDE
@@ -48,15 +58,6 @@
     \TRACE{b ->}{\olto{b}{}}
     \TRACE{-> b}{\olto{}{b}}
   \end{frame}
-\ENDTEST
-
-% A "/" in a declared name is interpreted by pgfkeys as a path separator.
-% EXPECTED: a readable error from namedoverlays.
-% CURRENT:  a pgfkeys "I do not know the key" error, reported when the next
-%           frame starts rather than at \overlays.
-\BEGINTEST{slash in a declared name}
-  \overlays{x/y}
-  \begin{frame}\SLIDE\end{frame}
 \ENDTEST
 
 \END

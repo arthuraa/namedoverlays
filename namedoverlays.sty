@@ -1,8 +1,7 @@
-% The 2020/10/01 kernel is needed for the generic command hooks and expl3.
-\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+% The 2021/06/01 kernel is needed for the generic command hooks and for expl3
+% with \keyval_parse:nnn.
+\NeedsTeXFormat{LaTeX2e}[2021/06/01]
 \ProvidesPackage{namedoverlays}[2025/12/31 Named overlays for Beamer]
-
-\RequirePackage{pgfkeys}
 
 % The namedoverlays package allows declaring named Beamer overlay
 % specifications.  For example, consider the following declaration:
@@ -31,62 +30,6 @@
 % slides.  The remaining ones are atomic specifications, which comprise only one
 % slide.
 
-% The number of slides we have already covered while declaring the overlays of
-% a frame.
-\newcounter{overlay@slide}
-
-% \overlay@begin{path} begins the definition of an overlay specification under
-% "path", which should be a relative PGF path.
-\def\overlay@begin#1{%
-  \edef\overlay@firstslide{\the\numexpr\value{overlay@slide}+1\relax}%
-  % HACK: Though this is not officially documented in pgfkeys, adding "\global"
-  % here makes the definition global.  We put this here because "\overlay@begin"
-  % can be called in several nested groups.
-  \global\pgfkeyslet{#1/.first}{\overlay@firstslide}%
-}
-% \overlay@end{path} ends the definition of the overlay specification "path".
-\def\overlay@end#1{%
-  \edef\overlay@lastslide{\the\value{overlay@slide}}%
-  % HACK: Ditto above.
-  \global\pgfkeyslet{#1/.last}{\overlay@lastslide}%
-}
-
-% \overlay@children{path}{children} sets up all overlay definitions in
-% "children" using "path" as the prefix.
-\def\overlay@children#1#2{%
-  \pgfkeys{%
-    #1/.unknown/.code={%
-      \edef\overlay@name{\pgfkeyscurrentpath/\pgfkeyscurrentname}%
-      \overlay@node{\overlay@name}{##1}%
-    },%
-    #1/.cd,%
-    #2%
-  }%
-}
-
-% \overlay@node{path}{children} sets up the specification "path" and its
-% (possibly empty) set of children.
-\def\overlay@novalue{\pgfkeysnovalue}
-\def\overlay@node#1#2{%
-  \overlay@begin{#1}%
-  % Compare macros rather than tokens: "\ifx#2\pgfkeysnovalue" would compare
-  % the first two tokens of #2, so a list of children such as "xx" or "ee, ff"
-  % would be mistaken for a leaf.
-  \def\overlay@value{#2}%
-  \ifx\overlay@value\overlay@novalue%
-    % If there are no children, this is an atomic specification, so we move to
-    % the next slide.
-    \stepcounter{overlay@slide}%
-  \else%
-    % If there are children, we process them recursively. We do not step the
-    % counter because a compound specification does not correspond to any
-    % particular slide; only its leaves do.  We wrap the recursive call in a
-    % group to restore the definition of \overlay@name after we are done.
-    {\overlay@children{#1}{#2}}%
-  \fi%
-  \overlay@end{#1}%
-}
-
 % How declarations are associated with frames
 % --------------------------------------------
 %
@@ -95,7 +38,8 @@
 % it, and \againframe steps it.  Instead, \overlays only queues its argument
 % in \overlay@pending, and the queue is processed when the next frame starts.
 % Each frame with declarations gets a fresh identifier, \overlay@frameid, and
-% its overlays are stored under /overlays/frame/<identifier>.
+% its overlays are stored in macros named "overlay@@<identifier>/<path>/<field>"
+% (see "Declarations" below).
 
 % The last identifier used.
 \newcount\overlay@lastid
@@ -104,24 +48,6 @@
 \gdef\overlay@frameid{none}
 % Declarations waiting for the next frame.
 \gdef\overlay@pending{}
-
-% \overlay@path{path} computes the absolute PGF path corresponding to "path",
-% given the current frame.
-\def\overlay@path#1{/overlays/frame/\overlay@frameid/#1}
-
-% \overlay@declare{declarations} processes "declarations" for the frame
-% \overlay@frameid.
-\def\overlay@declare#1{%
-  \setcounter{overlay@slide}{0}%
-  \pgfkeys{%
-    /overlays/frame/.unknown/.code={%
-      \edef\overlay@name{\pgfkeyscurrentpath/\pgfkeyscurrentname}%
-      \overlay@node{\overlay@name}{##1}%
-    },%
-    /overlays/frame/.cd,%
-    \overlay@frameid={#1},%
-  }%
-}
 
 % \overlay@startframe runs once at the start of every frame, after the frame
 % options have been processed (see the hooks below).  It binds the pending
@@ -181,10 +107,11 @@
   \fi%
 }
 
-% \overlay@unknown{path} raises an error for an unknown overlay "path".  It
-% must be expandable, because it is used inside overlay specifications, which
-% Beamer expands in expansion-only contexts.
 \ExplSyntaxOn
+
+% Messages
+% --------
+
 \msg_new:nnnn { namedoverlays } { unknown-overlay }
   { Unknown~overlay~`#1'. }
   {
@@ -197,38 +124,207 @@
     Use~\iow_char:N\\overlays~just~before~the~frame~to~declare~overlays.~
     The~empty~overlay~will~not~be~shown~on~any~slide.
   }
+\msg_new:nnnn { namedoverlays } { duplicate }
+  { Overlay~`#1'~declared~more~than~once. }
+  { The~repeated~declaration~is~ignored. }
+\msg_new:nnnn { namedoverlays } { slash }
+  { Overlay~name~`#1'~contains~a~slash. }
+  {
+    Slashes~separate~the~parts~of~a~path,~as~in~\iow_char:N\\ol{a/b}.~
+    To~declare~a~child~"b"~of~"a",~write~a={b}.~
+    This~declaration~is~ignored.
+  }
+\msg_new:nnnn { namedoverlays } { no-children }
+  { Overlay~`#1'~has~an~empty~list~of~children. }
+  {
+    To~declare~an~overlay~that~takes~a~single~slide,~write~its~name~
+    without~`='.~It~is~treated~as~a~single~slide.
+  }
+\msg_new:nnnn { namedoverlays } { empty-declaration }
+  { \iow_char:N\\overlays~declares~no~overlays. }
+  { The~frame~is~treated~as~having~a~single~slide. }
+
+% Declarations
+% ------------
+%
+% The overlay with relative path <path> (e.g. "first/first sub") of the frame
+% with identifier <id> has its first and last slides stored in the macros
+% "overlay@@<id>/<path>/.first" and "overlay@@<id>/<path>/.last".  The whole
+% frame has the empty path, and is stored in "overlay@@<id>/.first" and
+% "overlay@@<id>/.last".  <id> is always \overlay@frameid.
+
+% The number of slides covered so far while declaring the overlays of a frame.
+\int_new:N \g__nol_slide_int
+
+% \__nol_key:nn {path} {field} expands to the name of the macro storing
+% "field" for "path".
+\cs_new:Npn \__nol_key:nn #1#2
+  { overlay@@ \overlay@frameid / \tl_if_blank:nF {#1} { #1 / } #2 }
+% \__nol_join:nn {path} {name} expands to the path of child "name" of "path".
+\cs_new:Npn \__nol_join:nn #1#2
+  { \tl_if_blank:nTF {#1} {#2} { #1 / #2 } }
+% The number of errors reported while declaring overlays, and its value when
+% the declaration of the current compound overlay started.
+\int_new:N \g__nol_errors_int
+\int_new:N \l__nol_errors_int
+% \__nol_error:nn {message} {path} reports an error about "path".  Paths are
+% built from nested \__nol_join:nn calls, so they must be expanded.
+\cs_generate_variant:Nn \msg_error:nnn { nne }
+\cs_new_protected:Npn \__nol_error:nn #1#2
+  {
+    \int_gincr:N \g__nol_errors_int
+    \msg_error:nne { namedoverlays } {#1} {#2}
+  }
+% \__nol_store:nnn {path} {field} {value}
+\cs_new_protected:Npn \__nol_store:nnn #1#2#3
+  { \exp_args:Nc \xdef { \__nol_key:nn {#1} {#2} } {#3} }
+
+% \overlay@declare{declarations} processes "declarations" for the frame
+% \overlay@frameid.
+\cs_new_protected:Npn \overlay@declare #1
+  {
+    \int_gzero:N \g__nol_slide_int
+    \__nol_node:nn { } {#1}
+  }
+
+% \__nol_node:nn {path} {children} declares the compound overlay "path" and
+% its children.  A compound overlay does not correspond to any slide of its
+% own; it covers the slides of its children.
+\cs_new_protected:Npn \__nol_node:nn #1#2
+  {
+    % All assignments below are global, except for \l__nol_errors_int, which
+    % must be restored for the parent.
+    \group_begin:
+    \int_set_eq:NN \l__nol_errors_int \g__nol_errors_int
+    \__nol_store:nnn {#1} { .first }
+      { \int_eval:n { \g__nol_slide_int + 1 } }
+    % \keyval_parse:nnn trims spaces around names and values, removes one level
+    % of braces around values, and skips empty entries.  Unlike pgfkeys, it
+    % does not interpret slashes, so we can report them.
+    \keyval_parse:nnn
+      { \__nol_leaf:nn {#1} }
+      { \__nol_compound:nnn {#1} }
+      {#2}
+    % A compound overlay without slides ("c={}", or "\overlays{}") would expand
+    % to a backwards range.  Report it, and give it one slide instead.  If an
+    % error was already reported for one of its children (e.g. its only child
+    % had a slash in its name), the missing slides are a consequence of it, so
+    % we stay silent.
+    \int_compare:nNnT
+      { \g__nol_slide_int } < { \use:c { \__nol_key:nn {#1} { .first } } }
+      {
+        \int_compare:nNnT { \g__nol_errors_int } = { \l__nol_errors_int }
+          {
+            \tl_if_blank:nTF {#1}
+              { \__nol_error:nn { empty-declaration } { } }
+              { \__nol_error:nn { no-children } {#1} }
+          }
+        \int_gincr:N \g__nol_slide_int
+      }
+    \__nol_store:nnn {#1} { .last } { \int_use:N \g__nol_slide_int }
+    \group_end:
+  }
+
+% \__nol_leaf:nn {path} {name} declares the child "name" of "path", which
+% takes a single slide.
+\cs_new_protected:Npn \__nol_leaf:nn #1#2
+  {
+    \__nol_check_name:nnT {#1} {#2}
+      {
+        \int_gincr:N \g__nol_slide_int
+        \__nol_store:nnn { \__nol_join:nn {#1} {#2} } { .first }
+          { \int_use:N \g__nol_slide_int }
+        \__nol_store:nnn { \__nol_join:nn {#1} {#2} } { .last }
+          { \int_use:N \g__nol_slide_int }
+      }
+  }
+
+% \__nol_compound:nnn {path} {name} {children} declares the child "name" of
+% "path", with the given children.
+\cs_new_protected:Npn \__nol_compound:nnn #1#2#3
+  {
+    \__nol_check_name:nnT {#1} {#2}
+      { \__nol_node:nn { \__nol_join:nn {#1} {#2} } {#3} }
+  }
+
+% \__nol_check_name:nnT {path} {name} {code} runs "code" if "name" is a valid
+% new child of "path".  Otherwise, it reports an error.  Since every frame
+% gets a fresh identifier, a child that already has a first slide was declared
+% earlier for the same frame.
+\cs_new_protected:Npn \__nol_check_name:nnT #1#2#3
+  {
+    \tl_if_in:nnTF {#2} { / }
+      { \__nol_error:nn { slash } { \__nol_join:nn {#1} {#2} } }
+      {
+        \cs_if_exist:cTF { \__nol_key:nn { \__nol_join:nn {#1} {#2} } { .first } }
+          { \__nol_error:nn { duplicate } { \__nol_join:nn {#1} {#2} } }
+          {#3}
+      }
+  }
+
+% Lookup
+% ------
+%
+% Everything here must be expandable, because it is used inside overlay
+% specifications, which Beamer expands in expansion-only contexts.
+
+% \__nol_normalize:n {path} expands to "path" with the spaces around each of
+% its components removed, so that "\ol{ a / b }" means "\ol{a/b}", in the same
+% way as in declarations.
+\cs_new:Npn \__nol_normalize:n #1
+  { \__nol_normalize_first:w #1 / \q_recursion_tail / \q_recursion_stop }
+\cs_new:Npn \__nol_normalize_first:w #1 /
+  {
+    \quark_if_recursion_tail_stop:n {#1}
+    \tl_trim_spaces_apply:nN {#1} \use:n
+    \__nol_normalize_next:w
+  }
+\cs_new:Npn \__nol_normalize_next:w #1 /
+  {
+    \quark_if_recursion_tail_stop:n {#1}
+    / \tl_trim_spaces_apply:nN {#1} \use:n
+    \__nol_normalize_next:w
+  }
+
+% \overlay@unknown{path} raises an error for an unknown overlay "path".
+\cs_generate_variant:Nn \msg_expandable_error:nnn { nne }
 \cs_new:Npn \overlay@unknown #1
   {
     \tl_if_blank:nTF {#1}
       { \msg_expandable_error:nn { namedoverlays } { no-overlays } }
-      { \msg_expandable_error:nnn { namedoverlays } { unknown-overlay } {#1} }
+      {
+        \msg_expandable_error:nne { namedoverlays } { unknown-overlay }
+          { \__nol_normalize:n {#1} }
+      }
   }
-\ExplSyntaxOff
 
 % \overlay@get{path}{firstorlast} returns the number of the slide corresponding
 % to the overlay specification "path". "firstorlast" must be either ".first" (in
 % which case the first slide is returned) or ".last" (for the last slide).  If
-% "path" this empty, this refers to the entire frame.
+% "path" is blank, this refers to the entire frame.
 %
 % If "path" is unknown, we raise an error and return 0.  Beamer never shows
 % anything on slide 0, and 0 does not make the frame longer.  (Returning an
 % undefined value instead makes Beamer produce slides forever.)
-\def\overlay@get#1#2{%
-  \overlay@lookup{%
-    pgfk@\overlay@path{\ifx\relax#1\relax\else#1/\fi#2}%
-  }{#1}%
-}
+\cs_new:Npn \overlay@get #1#2
+  {
+    \tl_if_blank:nTF {#1}
+      { \overlay@lookup { overlay@@ \overlay@frameid / #2 } { } }
+      {
+        \overlay@lookup
+          { overlay@@ \overlay@frameid / \__nol_normalize:n {#1} / #2 } {#1}
+      }
+  }
 % \overlay@lookup{csname}{path} expands to the value stored in \csname, or
 % reports that "path" is unknown.
-\def\overlay@lookup#1#2{%
-  \ifcsname#1\endcsname%
-    \expandafter\@firstoftwo%
-  \else%
-    \expandafter\@secondoftwo%
-  \fi%
-  {\csname#1\endcsname}%
-  {\overlay@unknown{#2}0}%
-}
+\cs_new:Npn \overlay@lookup #1#2
+  {
+    \cs_if_exist:cTF {#1}
+      { \use:c {#1} }
+      { \overlay@unknown {#2} 0 }
+  }
+
+\ExplSyntaxOff
 
 
 % User facing commands
