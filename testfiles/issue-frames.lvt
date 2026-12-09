@@ -24,8 +24,8 @@
 
 % noframenumbering frames do not step framenumber.
 % EXPECTED: p and q are defined in the unnumbered frame, and not in the next.
-% CURRENT:  they are undefined in the unnumbered frame (\ol expands to
-%           \pgfkeys@relax) and leak into the next frame.
+% CURRENT:  they are undefined in the unnumbered frame (unknown overlay
+%           error) and leak into the next frame.
 \BEGINTEST{noframenumbering}
   \overlays{p, q}
   \begin{frame}[noframenumbering]\SLIDE

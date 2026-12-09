@@ -5,8 +5,40 @@ TEST 1: spaces around names in references
 ============================================================
 --- frame 1, slide 1
 ol(first step) = {1}-{1}
-ol( first step) = {\pgfkeys@relax }-{\pgfkeys@relax }
-ol(first step ) = {\pgfkeys@relax }-{\pgfkeys@relax }
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay ` first step'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay ` first step'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ol( first step) = {0}-{0}
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `first step '.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `first step '.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ol(first step ) = {0}-{0}
 ol(second) = {2}-{2}
 [1
 ]

@@ -1,4 +1,5 @@
-\NeedsTeXFormat{LaTeX2e}
+% The 2020/10/01 kernel is needed for the generic environment hooks and expl3.
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \ProvidesPackage{namedoverlays}[2025/12/31 Named overlays for Beamer]
 
 \RequirePackage{pgfkeys}
@@ -64,9 +65,14 @@
 
 % \overlay@node{path}{children} sets up the specification "path" and its
 % (possibly empty) set of children.
+\def\overlay@novalue{\pgfkeysnovalue}
 \def\overlay@node#1#2{%
   \overlay@begin{#1}%
-  \ifx#2\pgfkeysnovalue%
+  % Compare macros rather than tokens: "\ifx#2\pgfkeysnovalue" would compare
+  % the first two tokens of #2, so a list of children such as "xx" or "ee, ff"
+  % would be mistaken for a leaf.
+  \def\overlay@value{#2}%
+  \ifx\overlay@value\overlay@novalue%
     % If there are no children, this is an atomic specification, so we move to
     % the next slide.
     \stepcounter{slidecount}%
@@ -80,22 +86,89 @@
   \overlay@end{#1}%
 }
 
+% \overlay@frame expands to the number under which the overlays of the current
+% frame are stored.  By default, this is the current frame number.  Inside a
+% frame, it is set on every slide by \overlay@setframe (see below).
+\def\overlay@frame{\the\value{framenumber}}
+
 % \overlay@path{path} computes the absolute PGF path corresponding to "path",
 % given the current frame.
-\def\overlay@path#1{/overlays/frame/\the\value{framenumber}/#1}
+\def\overlay@path#1{/overlays/frame/\overlay@frame/#1}
+
+% \overlay@setframe determines where the overlays of the current frame are
+% stored.  It runs at the beginning of every slide.  Normally, they are stored
+% under the current frame number.  However, \againframe steps the frame
+% number, so the repeated frame would not find the overlays declared for the
+% original one.  To handle this, when a frame with a label has declarations,
+% we remember its frame number under that label; when a frame without
+% declarations has a label (which \againframe sets through the "relabel"
+% option), we use the frame number remembered for that label, if any.
+\def\overlay@setframe{%
+  \edef\overlay@thisframe{\the\value{framenumber}}%
+  \ifx\beamer@againname\@empty\else%
+    \ifcsname pgfk@/overlays/frame/\overlay@thisframe/.first\endcsname%
+      \expandafter\xdef\csname overlay@label@\beamer@againname\endcsname{%
+        \overlay@thisframe}%
+    \else%
+      \ifcsname overlay@label@\beamer@againname\endcsname%
+        \edef\overlay@thisframe{%
+          \csname overlay@label@\beamer@againname\endcsname}%
+      \fi%
+    \fi%
+  \fi%
+  \let\overlay@frame\overlay@thisframe%
+}
+% The frame body of every slide is typeset inside this environment, so the
+% definition of \overlay@frame is local to the slide.
+\AddToHook{env/beamer@framepauses/begin}{\overlay@setframe}
+
+% \overlay@unknown{path} raises an error for an unknown overlay "path".  It
+% must be expandable, because it is used inside overlay specifications, which
+% Beamer expands in expansion-only contexts.
+\ExplSyntaxOn
+\msg_new:nnnn { namedoverlays } { unknown-overlay }
+  { Unknown~overlay~`#1'. }
+  {
+    No~overlay~named~`#1'~was~declared~for~this~frame.~
+    It~will~not~be~shown~on~any~slide.
+  }
+\msg_new:nnnn { namedoverlays } { no-overlays }
+  { No~overlays~declared~for~this~frame. }
+  {
+    Use~\iow_char:N\\overlays~just~before~the~frame~to~declare~overlays.~
+    The~empty~overlay~will~not~be~shown~on~any~slide.
+  }
+\cs_new:Npn \overlay@unknown #1
+  {
+    \tl_if_blank:nTF {#1}
+      { \msg_expandable_error:nn { namedoverlays } { no-overlays } }
+      { \msg_expandable_error:nnn { namedoverlays } { unknown-overlay } {#1} }
+  }
+\ExplSyntaxOff
 
 % \overlay@get{path}{firstorlast} returns the number of the slide corresponding
 % to the overlay specification "path". "firstorlast" must be either ".first" (in
 % which case the first slide is returned) or ".last" (for the last slide).  If
 % "path" this empty, this refers to the entire frame.
+%
+% If "path" is unknown, we raise an error and return 0.  Beamer never shows
+% anything on slide 0, and 0 does not make the frame longer.  (Returning an
+% undefined value instead makes Beamer produce slides forever.)
 \def\overlay@get#1#2{%
-  \ifx\relax#1\relax%
-    % If the first argument is empty, we are referring to the entire frame.
-    \pgfkeysvalueof{\overlay@path{#2}}%
+  \overlay@lookup{%
+    pgfk@\overlay@path{\ifx\relax#1\relax\else#1/\fi#2}%
+  }{#1}%
+}
+% \overlay@lookup{csname}{path} expands to the value stored in \csname, or
+% reports that "path" is unknown.
+\def\overlay@lookup#1#2{%
+  \ifcsname#1\endcsname%
+    \expandafter\@firstoftwo%
   \else%
-    % Otherwise, we are referring to a subset of the slides.
-    \pgfkeysvalueof{\overlay@path{#1/#2}}%
+    \expandafter\@secondoftwo%
   \fi%
+  {\csname#1\endcsname}%
+  {\overlay@unknown{#2}0}%
 }
 
 

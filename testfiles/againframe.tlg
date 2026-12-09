@@ -1,0 +1,139 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: \protect \againframe 
+============================================================
+--- frame 1, slide 1
+ on: a
+[1
+]
+--- frame 1, slide 2
+ on: b
+[2
+]
+--- frame 2, slide 1
+ on: x
+[3
+]
+--- frame 2, slide 2
+[4
+]
+--- frame 2, slide 3
+ on: z
+[5
+]
+--- frame 3, slide 1
+[6
+]
+pdfTeX warning (ext4): destination with the same identifier (name{second<1>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{second}
+pdfTeX warning (ext4): destination with the same identifier (name{second}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{second}
+--- frame 4, slide 1
+ on: x
+[7
+]
+pdfTeX warning (ext4): destination with the same identifier (name{second<2>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{second}
+--- frame 4, slide 2
+[8
+]
+pdfTeX warning (ext4): destination with the same identifier (name{second<3>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{second}
+--- frame 4, slide 3
+ on: z
+[9
+]
+pdfTeX warning (ext4): destination with the same identifier (name{first<1>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{first}
+pdfTeX warning (ext4): destination with the same identifier (name{first}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{first}
+--- frame 5, slide 1
+ on: a
+[10
+]
+pdfTeX warning (ext4): destination with the same identifier (name{first<2>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{first}
+--- frame 5, slide 2
+ on: b
+[11
+]
+============================================================
+============================================================
+TEST 2: \protect \againframe \space with an overlay specification
+============================================================
+pdfTeX warning (ext4): destination with the same identifier (name{first<2>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe<2>{first}
+--- frame 6, slide 2
+ on: b
+[12
+]
+============================================================
+============================================================
+TEST 3: \protect \againframe \space with its own declarations
+============================================================
+pdfTeX warning (ext4): destination with the same identifier (name{first<1>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{first}
+pdfTeX warning (ext4): destination with the same identifier (name{first}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{first}
+--- frame 7, slide 1
+ on: b
+[13
+]
+pdfTeX warning (ext4): destination with the same identifier (name{first<2>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{first}
+--- frame 7, slide 2
+ on: a
+[14
+]
+============================================================
+============================================================
+TEST 4: labelled frame without declarations
+============================================================
+--- frame 8, slide 1
+[15
+]
+--- frame 8, slide 2
+[16
+]
+pdfTeX warning (ext4): destination with the same identifier (name{nodecl<1>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{nodecl}
+pdfTeX warning (ext4): destination with the same identifier (name{nodecl}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{nodecl}
+--- frame 9, slide 1
+[17
+]
+pdfTeX warning (ext4): destination with the same identifier (name{nodecl<2>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{nodecl}
+--- frame 9, slide 2
+[18
+]
+============================================================

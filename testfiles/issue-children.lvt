@@ -10,19 +10,6 @@
 \begin{document}
 \START
 
-% \overlay@node tests for a leaf with \ifx#2\pgfkeysnovalue, which compares
-% the first *two tokens* of the children list.  A list starting with two
-% identical tokens is therefore mistaken for a leaf.
-%
-% EXPECTED: a={xx} has one child a/xx; b={ee, ff} has children b/ee and b/ff.
-% CURRENT:  a and b are leaves; a/xx, b/ee and b/ff are undefined.
-\BEGINTEST{children starting with a repeated character}
-  \overlays{a={xx}, b={ee, ff}, c={xy}}
-  \begin{frame}\SLIDE
-    \SPEC{a}\SPEC{a/xx}\SPEC{b}\SPEC{b/ee}\SPEC{b/ff}\SPEC{c}\SPEC{c/xy}
-  \end{frame}
-\ENDTEST
-
 % EXPECTED: an error, or c treated as a leaf.
 % CURRENT:  c spans zero slides and expands to the backwards range {2}-{1}.
 \BEGINTEST{empty list of children}

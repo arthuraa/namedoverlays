@@ -59,4 +59,13 @@
   \end{frame}
 \ENDTEST
 
+% Regression test: the test for leaves used to compare the first two tokens
+% of the children list, so these were mistaken for leaves.
+\BEGINTEST{children starting with a repeated character}
+  \overlays{a={xx}, b={ee, ff}, c={xy}}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/xx}\SPEC{b}\SPEC{b/ee}\SPEC{b/ff}\SPEC{c}\SPEC{c/xy}
+  \end{frame}
+\ENDTEST
+
 \END
