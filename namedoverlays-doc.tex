@@ -155,17 +155,17 @@ declares the following steps:
 
 \medskip
 \begin{center}
-\begin{tabular}{llll}
+\begin{tabular}{ll}
   \toprule
-  Path & Slides & \quad & \verb|\ol| expands to \\
+  Path & Slides \\
   \midrule
-  \texttt{first}           & 1--2 && \verb|{1}-{2}| \\
-  \texttt{first/first sub} & 1    && \verb|{1}-{1}| \\
-  \texttt{first/other sub} & 2    && \verb|{2}-{2}| \\
-  \texttt{other}           & 3--4 && \verb|{3}-{4}| \\
-  \texttt{other/first sub} & 3    && \verb|{3}-{3}| \\
-  \texttt{other/other sub} & 4    && \verb|{4}-{4}| \\
-  \textit{(empty path)}    & 1--4 && \verb|{1}-{4}| \\
+  \texttt{first}           & 1--2 \\
+  \texttt{first/first sub} & 1 \\
+  \texttt{first/other sub} & 2 \\
+  \texttt{other}           & 3--4 \\
+  \texttt{other/first sub} & 3 \\
+  \texttt{other/other sub} & 4 \\
+  \textit{(empty path)}    & 1--4 \\
   \bottomrule
 \end{tabular}
 \end{center}
@@ -246,15 +246,18 @@ Ti\emph{k}Z's \verb|\node<...>|, and so on.
 \item \cs{ol} and \cs{olto} are expandable.
 \end{itemize}
 
+This works through expansion alone.  \cs{ol}\marg{x} expands to
+\begin{center}
+\verb|{|\meta{last}\verb|},{|\meta{first}\verb|}-{|\meta{last}\verb|},{|\meta{first}\verb|}|,
+\end{center}
+which is the same set of slides as \meta{first}--\meta{last}.  A dash on
+either side turns one of the redundant endpoints into an open range.  So
+dashes also work when the specification is stored in a macro.
+
 \begin{warning}
-  Dashes are handled by rewriting the specification before Beamer reads
-  it, so \cs{ol} or \cs{olto} must be written directly in the
-  specification.  If the specification is hidden in a macro, as in
-  \verb|\def\s{\ol{a}-}| followed by \verb|\only<\s>|, the dash is not seen;
-  \verb|\ol{a}| then expands to a complete range, \verb|{1}-{1}|, and
-  \verb|{1}-{1}-| makes Beamer report ``Missing number'' errors and, in
-  non-stop mode (as used by most editors and by \texttt{latexmk}), produce
-  slides \emph{forever}.  The same happens if a name contains braces.
+  Do not write \verb|<\ol{a}+>| or \verb|<\ol{a}.>|.  Beamer appends the
+  value of its pause counter to the slide number before the \texttt{+},
+  which gives a meaningless (and usually very long) frame.
 \end{warning}
 
 The second frame of the example presentation shows ranges and
@@ -317,10 +320,6 @@ either.
   it, as in \verb|<\ol{typo}->|, the content is shown from the first
   slide). \\
   \addlinespace
-  \texttt{`+' cannot follow \textbackslash ol or \textbackslash olto.} &
-  A \texttt{+} was written after \cs{ol} or \cs{olto}, which has no
-  meaning.  The \texttt{+} is ignored. \\
-  \addlinespace
   \texttt{No overlays declared for this frame.} &
   The empty path was used in a frame without declarations.  Handled as
   above. \\
@@ -376,16 +375,17 @@ slide.
 \item Beamer's incremental specifications (\texttt{+}, \texttt{.}) and
   \cs{pause} count slides independently of named steps.  They can be used
   in the same frame, but they know nothing about the names.
-\item To detect where frames start and to handle dashes, the package
-  relies on the following internal macros of Beamer, which a future version of Beamer could change
+\item To detect where frames start, the package relies on the following
+  internal macros of Beamer, which a future version of Beamer could change
   (the package's regression tests check that they still behave as
   expected):
   \begin{itemize}
   \item \cs{beamer@doseveralframes} and \cs{beamer@autobreakframe};
   \item \cs{beamer@article@startframe} and \cs{beamer@endframe};
-  \item \cs{beamer@againname};
-  \item \cs{beamer@masterdecode}.
+  \item \cs{beamer@againname}.
   \end{itemize}
+  It only adds code to them through \LaTeX's command hooks and does not
+  redefine any Beamer command.
 \end{itemize}
 
 \section{Command summary}

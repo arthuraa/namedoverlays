@@ -55,7 +55,7 @@ If you say, e.g., `\def\a1{...}', then you must always
 put `1' after `\a', since control sequence names are
 made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
-olto(a, c) = {1}-{0}
+olto(a, c) = {0},{1}-{0},{0}
 ! Use of \??? doesn't match its definition.
 <argument> \???  
                  ! Package namedoverlays Error: Unknown overlay `c'.
@@ -99,7 +99,7 @@ If you say, e.g., `\def\a1{...}', then you must always
 put `1' after `\a', since control sequence names are
 made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
-ol(a/y) = {0}-{0}
+ol(a/y) = {0},{0}-{0},{0}
 [5
 ]
 ============================================================
@@ -130,7 +130,7 @@ followed by the required stuff, so I'm ignoring it.
 TEST 5: reference outside of a frame
 ============================================================
 --- frame 5, slide 1
-ol(a) = {1}-{1}
+ol(a) = {1},{1}-{1},{1}
 [7
 ]
 ! Use of \??? doesn't match its definition.
@@ -151,5 +151,5 @@ If you say, e.g., `\def\a1{...}', then you must always
 put `1' after `\a', since control sequence names are
 made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
-outside: macro:->{0}-{0}
+outside: macro:->{0},{0}-{0},{0}
 ============================================================

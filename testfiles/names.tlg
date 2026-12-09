@@ -4,16 +4,16 @@ Don't change this file in any respect.
 TEST 1: spaces around names
 ============================================================
 --- frame 1, slide 1
-ol(first step) = {1}-{1}
-ol( first step) = {1}-{1}
-ol(first step ) = {1}-{1}
-ol(first step) = {1}-{1}
-ol(second) = {2}-{3}
-ol( second / a ) = {2}-{2}
-ol(second/b c) = {3}-{3}
-ol( second/ b c ) = {3}-{3}
-ol( ) = {1}-{3}
-olto( first step ,  second / a ) = {1}-{2}
+ol(first step) = {1},{1}-{1},{1}
+ol( first step) = {1},{1}-{1},{1}
+ol(first step ) = {1},{1}-{1},{1}
+ol(first step) = {1},{1}-{1},{1}
+ol(second) = {3},{2}-{3},{2}
+ol( second / a ) = {2},{2}-{2},{2}
+ol(second/b c) = {3},{3}-{3},{3}
+ol( second/ b c ) = {3},{3}-{3},{3}
+ol( ) = {3},{1}-{3},{1}
+olto( first step ,  second / a ) = {2},{1}-{2},{1}
 [1
 ]
 --- frame 1, slide 2
@@ -44,7 +44,7 @@ If you say, e.g., `\def\a1{...}', then you must always
 put `1' after `\a', since control sequence names are
 made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
-ol(firststep) = {0}-{0}
+ol(firststep) = {0},{0}-{0},{0}
 [4
 ]
 ============================================================
@@ -52,10 +52,10 @@ ol(firststep) = {0}-{0}
 TEST 3: numeric names
 ============================================================
 --- frame 3, slide 1
-ol(1) = {1}-{1}
-ol(2) = {2}-{3}
-ol(2/1) = {2}-{2}
-ol(2/2) = {3}-{3}
+ol(1) = {1},{1}-{1},{1}
+ol(2) = {3},{2}-{3},{2}
+ol(2/1) = {2},{2}-{2},{2}
+ol(2/2) = {3},{3}-{3},{3}
 [5
 ]
 ============================================================
@@ -74,8 +74,8 @@ TEST 4: unreferenced trailing leaves
 TEST 5: open ranges
 ============================================================
 --- frame 5, slide 1
-olto(b, ) = {2}-{3}
-olto(, b) = {1}-{2}
+olto(b, ) = {3},{2}-{3},{2}
+olto(, b) = {2},{1}-{2},{1}
  on: -> b
 [8
 ]

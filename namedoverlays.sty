@@ -160,15 +160,6 @@
 \msg_new:nnnn { namedoverlays } { empty-declaration }
   { \iow_char:N\\overlays~declares~no~overlays. }
   { The~frame~is~treated~as~having~a~single~slide. }
-\msg_new:nnnn { namedoverlays } { plus }
-  { `+'~cannot~follow~\iow_char:N\\ol~or~\iow_char:N\\olto. }
-  { The~`+'~is~ignored. }
-\msg_new:nnn { namedoverlays } { no-masterdecode }
-  {
-    Cannot~find~Beamer's~\iow_char:N\\beamer@masterdecode.~
-    Dashes~next~to~\iow_char:N\\ol~and~\iow_char:N\\olto,~as~in~
-    \iow_char:N\\ol{a}-,~will~not~work.
-  }
 
 % Declarations
 % ------------
@@ -350,80 +341,32 @@
       { \overlay@unknown {#2} 0 }
   }
 
-% Open ranges
-% -----------
+% \__nol_range:nn{first}{last} is the specification used by \ol and \olto.
+% The plain range "{first}-{last}" would be enough on its own, but a dash
+% written next to it, as in "\ol{x}-" or "-\ol{y}", would then produce
+% specifications such as "{1}-{2}-" that make Beamer produce slides forever.
+% Instead, we add the redundant endpoints on either side:
 %
-% \ol{x} expands to a range "{first}-{last}", so writing a dash next to it, as
-% in "\ol{x}-" or "-\ol{x}", produces specifications such as "{1}-{2}-" that
-% make Beamer produce slides forever.  We give these a meaning instead: when a
-% dash follows \ol{x} (or \olto{x}{y}), only the first slide of x is used,
-% and when a dash precedes \ol{y} (or \olto{x}{y}), only the last slide of y is
-% used.  So "\ol{x}-" means "from the start of x on", "-\ol{y}" means "until
-% the end of y", and "\ol{x}-\ol{y}" means the same as "\olto{x}{y}".
+%   {last},{first}-{last},{first}
 %
-% This cannot be done while the specification is being expanded, because
-% \ol cannot see the dash in front of it.  Instead, we rewrite the
-% specification before Beamer expands it, by wrapping \beamer@masterdecode,
-% through which Beamer decodes every overlay specification.  This only sees
-% \ol and \olto when they are written directly in the specification (not when
-% they are hidden in another macro), and only when the names contain no
-% braces.
-\cs_new:Npn \__nol_first:n #1 { { \overlay@get {#1} { .first } } }
-\cs_new:Npn \__nol_last:n  #1 { { \overlay@get {#1} { .last } } }
-% A "+" after \ol{x} has no meaning (Beamer would append the pause counter to
-% the slide number), and would also make Beamer loop, so it is an error.
-\cs_new:Npn \__nol_plus:nn #1#2
+% On its own, this is the same set of slides as "{first}-{last}".  With a dash
+% after it, the last item becomes "{first}-", so "\ol{x}-" means "from the
+% start of x on"; with a dash before it, the first item becomes "-{last}", so
+% "-\ol{y}" means "until the end of y".  Together, "\ol{x}-\ol{y}" means the
+% same as "\olto{x}{y}".  This needs no change to Beamer: its own parser does
+% the work.
+%
+% A reversed range (first > last, for example "\olto{c}{a}" or when "last" is
+% an unknown overlay, which counts as 0) contains no slides, as Beamer would
+% read "{first}-{last}".  Its endpoints must not be added on their own then,
+% so we use slide 0 (never shown) instead.
+\cs_new:Npn \__nol_range:nn #1#2
   {
-    \msg_expandable_error:nn { namedoverlays } { plus }
-    \olto {#1} {#2}
+    \int_compare:nNnTF {#1} > {#2}
+      { {0},{#1}-{#2},{0} }
+      { {#2},{#1}-{#2},{#1} }
   }
-\tl_new:N \l__nol_spec_tl
-\regex_const:Nn \c__nol_ol_after_regex
-  { \c{ol} \s* (\cB. \c[^BE].* \cE.) \s* - }
-\regex_const:Nn \c__nol_olto_after_regex
-  { \c{olto} \s* (\cB. \c[^BE].* \cE.) \s* \cB. \c[^BE].* \cE. \s* - }
-\regex_const:Nn \c__nol_ol_plus_regex
-  { \c{ol} \s* (\cB. \c[^BE].* \cE.) \s* \+ }
-\regex_const:Nn \c__nol_olto_plus_regex
-  { \c{olto} \s* (\cB. \c[^BE].* \cE.) \s* (\cB. \c[^BE].* \cE.) \s* \+ }
-\regex_const:Nn \c__nol_ol_before_regex
-  { - \s* \c{ol} }
-\regex_const:Nn \c__nol_olto_before_regex
-  { - \s* \c{olto} \s* \cB. \c[^BE].* \cE. }
-\cs_new_protected:Npn \__nol_rewrite:
-  {
-    \regex_replace_all:NnN \c__nol_ol_after_regex
-      { \c{__nol_first:n} \1 - } \l__nol_spec_tl
-    \regex_replace_all:NnN \c__nol_olto_after_regex
-      { \c{__nol_first:n} \1 - } \l__nol_spec_tl
-    \regex_replace_all:NnN \c__nol_ol_plus_regex
-      { \c{__nol_plus:nn} \1 \1 } \l__nol_spec_tl
-    \regex_replace_all:NnN \c__nol_olto_plus_regex
-      { \c{__nol_plus:nn} \1 \2 } \l__nol_spec_tl
-    \regex_replace_all:NnN \c__nol_ol_before_regex
-      { - \c{__nol_last:n} } \l__nol_spec_tl
-    \regex_replace_all:NnN \c__nol_olto_before_regex
-      { - \c{__nol_last:n} } \l__nol_spec_tl
-  }
-\cs_new_protected:Npn \__nol_masterdecode:n #1
-  {
-    \tl_set:Nn \l__nol_spec_tl {#1}
-    \tl_if_in:nnTF {#1} { \ol }
-      { \__nol_rewrite: }
-      { \tl_if_in:nnT {#1} { \olto } { \__nol_rewrite: } }
-    \exp_args:NV \__nol_beamer_masterdecode:n \l__nol_spec_tl
-  }
-% Install the wrapper at the beginning of the document, so that it does not
-% matter whether beamerarticle is loaded before or after this package.
-\AtBeginDocument
-  {
-    \cs_if_exist:NTF \beamer@masterdecode
-      {
-        \cs_set_eq:NN \__nol_beamer_masterdecode:n \beamer@masterdecode
-        \cs_set_eq:NN \beamer@masterdecode \__nol_masterdecode:n
-      }
-      { \msg_warning:nn { namedoverlays } { no-masterdecode } }
-  }
+\cs_generate_variant:Nn \__nol_range:nn { ee }
 
 \ExplSyntaxOff
 
@@ -431,9 +374,12 @@
 % User facing commands
 
 % \olto{o1}{o2} expands to the range of slides from the beginning of o1 to the
-% end of o2.  Either one can be empty, in which case they refer to the entire
+% end of o2 (in the form described for \__nol_range:nn above).  Either one can be empty, in which case they refer to the entire
 % set of slides.  The short form \ol{o} stands for \olto{o}{o}
-\def\olto#1#2{{\overlay@get{#1}{.first}}-{\overlay@get{#2}{.last}}}
+\ExplSyntaxOn
+\cs_new:Npn \olto #1#2
+  { \__nol_range:ee { \overlay@get {#1} { .first } } { \overlay@get {#2} { .last } } }
+\ExplSyntaxOff
 \def\ol#1{\olto{#1}{#1}}
 
 % \overlays{overlays} declares the overlays in "overlays" for the next frame.

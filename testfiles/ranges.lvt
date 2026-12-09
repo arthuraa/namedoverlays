@@ -34,6 +34,7 @@
     \TRACE{(a to a)-(c to d)}{\olto{a}{a}-\olto{c}{d}}
     \TRACE{a-(b to c)}{\ol{a}-\olto{b}{c}}
     \TRACE{(a to b)-c}{\olto{a}{b}-\ol{c}}
+    \TRACE{reversed (c to a)}{\olto{c}{a}}
   \end{frame}
 \ENDTEST
 
@@ -49,15 +50,6 @@
   \end{frame}
 \ENDTEST
 
-% "+" after \ol is meaningless; it is reported and ignored.
-\BEGINTEST{plus after \ol}
-  \overlays{a, b}
-  \begin{frame}\SLIDE
-    \TRACE{b+}{\ol{b}+}
-    \TRACE{(a to b)+}{\olto{a}{b}+}
-  \end{frame}
-\ENDTEST
-
 % Unknown overlays still count as slide 0, so "\ol{zz}-" is reported and
 % then means "from the start".
 \BEGINTEST{unknown overlay before a dash}
@@ -68,13 +60,16 @@
   \end{frame}
 \ENDTEST
 
-% A specification hidden in a macro is not rewritten (and keeps its plain
-% meaning when there is no dash).
+% Nothing is rewritten: \ol only expands, so dashes work even when the
+% specification is hidden in a macro.
 \BEGINTEST{specification in a macro}
-  \overlays{a, b}
+  \overlays{a, b, c}
   \begin{frame}\SLIDE
-    \def\spec{\ol{b}}%
+    \def\spec{\ol{b}}\def\specfrom{\ol{b}-}\def\specuntil{-\ol{b}}%
     \TRACE{spec}{\spec}
+    \TRACE{spec from}{\specfrom}
+    \TRACE{spec until}{\specuntil}
+    \TRACE{c}{\ol{c}}
   \end{frame}
 \ENDTEST
 

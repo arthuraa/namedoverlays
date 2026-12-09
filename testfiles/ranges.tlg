@@ -107,54 +107,17 @@ TEST 3: other commands
 ]
 ============================================================
 ============================================================
-TEST 4: plus after \ol 
+TEST 4: unknown overlay before a dash
 ============================================================
 --- frame 4, slide 1
 ! Use of \??? doesn't match its definition.
 <argument> \???  
-                 ! Package namedoverlays Error: `+' cannot follow \ol or \olto.
+                 ! Package namedoverlays Error: Unknown overlay `zz'.
 l. ...  \end{frame}
 If you say, e.g., `\def\a1{...}', then you must always
 put `1' after `\a', since control sequence names are
 made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
-! Use of \??? doesn't match its definition.
-<argument> \???  
-                 ! Package namedoverlays Error: `+' cannot follow \ol or \olto.
-l. ...  \end{frame}
-If you say, e.g., `\def\a1{...}', then you must always
-put `1' after `\a', since control sequence names are
-made up of letters only. The macro here has not been
-followed by the required stuff, so I'm ignoring it.
- on: (a to b)+
-[13
-]
---- frame 4, slide 2
-! Use of \??? doesn't match its definition.
-<argument> \???  
-                 ! Package namedoverlays Error: `+' cannot follow \ol or \olto.
-l. ...  \end{frame}
-If you say, e.g., `\def\a1{...}', then you must always
-put `1' after `\a', since control sequence names are
-made up of letters only. The macro here has not been
-followed by the required stuff, so I'm ignoring it.
- on: b+
-! Use of \??? doesn't match its definition.
-<argument> \???  
-                 ! Package namedoverlays Error: `+' cannot follow \ol or \olto.
-l. ...  \end{frame}
-If you say, e.g., `\def\a1{...}', then you must always
-put `1' after `\a', since control sequence names are
-made up of letters only. The macro here has not been
-followed by the required stuff, so I'm ignoring it.
- on: (a to b)+
-[14
-]
-============================================================
-============================================================
-TEST 5: unknown overlay before a dash
-============================================================
---- frame 5, slide 1
 ! Use of \??? doesn't match its definition.
 <argument> \???  
                  ! Package namedoverlays Error: Unknown overlay `zz'.
@@ -164,9 +127,17 @@ put `1' after `\a', since control sequence names are
 made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
  on: zz-
-[15
+[13
 ]
---- frame 5, slide 2
+--- frame 4, slide 2
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `zz'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
 ! Use of \??? doesn't match its definition.
 <argument> \???  
                  ! Package namedoverlays Error: Unknown overlay `zz'.
@@ -177,17 +148,25 @@ made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
  on: zz-
  on: b
+[14
+]
+============================================================
+============================================================
+TEST 5: specification in a macro
+============================================================
+--- frame 5, slide 1
+ on: spec until
+[15
+]
+--- frame 5, slide 2
+ on: spec
+ on: spec from
+ on: spec until
 [16
 ]
-============================================================
-============================================================
-TEST 6: specification in a macro
-============================================================
---- frame 6, slide 1
+--- frame 5, slide 3
+ on: spec from
+ on: c
 [17
-]
---- frame 6, slide 2
- on: spec
-[18
 ]
 ============================================================
