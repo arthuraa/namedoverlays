@@ -18,6 +18,7 @@
           l3build
           latexmk
           appendixnumberbeamer
+          hypdoc
         ]);
       in {
         devShells.default = pkgs.mkShell {

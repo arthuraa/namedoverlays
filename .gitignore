@@ -8,3 +8,4 @@
 *.vrb
 *.pdf
 build/
+*.zip
