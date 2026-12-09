@@ -1,0 +1,193 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: dashes next to \ol 
+============================================================
+--- frame 1, slide 1
+ on: -b
+ on: - b
+ on: 1-b
+ on: a-c
+ on: a,c-
+[1
+]
+--- frame 1, slide 2
+ on: b-
+ on: b -
+ on: -b
+ on: - b
+ on: 1-b
+ on: b-5
+ on: a-c
+ on: b-|handout:0
+[2
+]
+--- frame 1, slide 3
+ on: b-
+ on: b -
+ on: -b
+ on: - b
+ on: 1-b
+ on: b-5
+ on: a-c
+ on: b/b2-c
+ on: b-|handout:0
+[3
+]
+--- frame 1, slide 4
+ on: b-
+ on: b -
+ on: b-5
+ on: a-c
+ on: b/b2-c
+ on: a,c-
+ on: b-|handout:0
+[4
+]
+--- frame 1, slide 5
+ on: b-
+ on: b -
+ on: b-5
+ on: a,c-
+ on: b-|handout:0
+ on: d
+[5
+]
+============================================================
+============================================================
+TEST 2: dashes next to \olto 
+============================================================
+--- frame 2, slide 1
+ on: -(a to b)
+ on: (a to a)-(c to d)
+ on: a-(b to c)
+ on: (a to b)-c
+[6
+]
+--- frame 2, slide 2
+ on: (b to c)-
+ on: -(a to b)
+ on: (a to a)-(c to d)
+ on: a-(b to c)
+ on: (a to b)-c
+[7
+]
+--- frame 2, slide 3
+ on: (b to c)-
+ on: (a to a)-(c to d)
+ on: a-(b to c)
+ on: (a to b)-c
+[8
+]
+--- frame 2, slide 4
+ on: (b to c)-
+ on: (a to a)-(c to d)
+[9
+]
+============================================================
+============================================================
+TEST 3: other commands
+============================================================
+--- frame 3, slide 1
+ alt -b: first
+ temporal b-: before
+ nested: on
+[10
+]
+--- frame 3, slide 2
+ alt -b: first
+ temporal b-: during
+ nested: on
+[11
+]
+--- frame 3, slide 3
+ alt -b: second
+ temporal b-: during
+[12
+]
+============================================================
+============================================================
+TEST 4: plus after \ol 
+============================================================
+--- frame 4, slide 1
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: `+' cannot follow \ol or \olto.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: `+' cannot follow \ol or \olto.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ on: (a to b)+
+[13
+]
+--- frame 4, slide 2
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: `+' cannot follow \ol or \olto.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ on: b+
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: `+' cannot follow \ol or \olto.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ on: (a to b)+
+[14
+]
+============================================================
+============================================================
+TEST 5: unknown overlay before a dash
+============================================================
+--- frame 5, slide 1
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `zz'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ on: zz-
+[15
+]
+--- frame 5, slide 2
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `zz'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ on: zz-
+ on: b
+[16
+]
+============================================================
+============================================================
+TEST 6: specification in a macro
+============================================================
+--- frame 6, slide 1
+[17
+]
+--- frame 6, slide 2
+ on: spec
+[18
+]
+============================================================

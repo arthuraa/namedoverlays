@@ -12,13 +12,13 @@ name:
 \overlays{intro, proof={base case, inductive step}, conclusion}
 \begin{frame}
   \begin{itemize}
-  \item<\olto{intro}{}> We prove $P(n)$ for all $n$.
+  \item<\ol{intro}-> We prove $P(n)$ for all $n$.
   \item<\ol{proof}> Proof:
     \begin{itemize}
     \item<\olto{proof/base case}{proof}> $P(0)$ holds.
     \item<\olto{proof/inductive step}{proof}> $P(n)$ implies $P(n+1)$.
     \end{itemize}
-  \item<\olto{conclusion}{}> Hence $P(n)$ for all $n$.
+  \item<\ol{conclusion}-> Hence $P(n)$ for all $n$.
   \end{itemize}
 \end{frame}
 ```

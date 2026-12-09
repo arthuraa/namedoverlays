@@ -17,13 +17,13 @@
 }
 \begin{frame}{A proof by induction}
   \begin{itemize}
-  \item<\olto{intro}{}> We prove $P(n)$ for all $n$.
+  \item<\ol{intro}-> We prove $P(n)$ for all $n$.
   \item<\ol{proof}> Proof:
     \begin{itemize}
     \item<\olto{proof/base case}{proof}> $P(0)$ holds.
     \item<\olto{proof/inductive step}{proof}> $P(n)$ implies $P(n+1)$.
     \end{itemize}
-  \item<\olto{conclusion}{}> Hence $P(n)$ for all $n$.
+  \item<\ol{conclusion}-> Hence $P(n)$ for all $n$.
   \end{itemize}
   \only<\ol{proof/inductive step}>{\alert{Assume $P(n)$.}}
 \end{frame}
@@ -40,7 +40,8 @@
     \texttt{first} $\to$ \texttt{other/first sub}
   \item<\ol{first}> \texttt{first}
   \item<\ol{other}> \texttt{other}
-  \item<\olto{first/other sub}{}> \texttt{first/other sub} $\to$ end
+  \item<\ol{first/other sub}-> \texttt{first/other sub} $\to$ end
+  \item<-\ol{first}> start $\to$ \texttt{first}
   \item<\ol{first/first sub},\ol{other/other sub}>
     \texttt{first/first sub} or \texttt{other/other sub}
   \end{itemize}

@@ -226,6 +226,20 @@ Ti\emph{k}Z's \verb|\node<...>|, and so on.
   the declaration.  So \verb|\olto{x}{}| means ``from the beginning of
   \texttt{x} to the end'', and \verb|\olto{}{x}| means ``from the beginning
   to the end of \texttt{x}''.
+\item A dash next to \cs{ol} or \cs{olto} makes an open range, as with
+  slide numbers.  A dash after \cs{ol}\marg{x} keeps only the first slide
+  of \meta{x}, and a dash before \cs{ol}\marg{y} keeps only the last slide of
+  \meta{y}:
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \verb|<\ol{x}->| & from the beginning of \texttt{x} on \\
+    \verb|<-\ol{y}>| & up to the end of \texttt{y} \\
+    \verb|<\ol{x}-\ol{y}>| & the same as \verb|<\olto{x}{y}>| \\
+    \verb|<\ol{x}-7>|, \verb|<2-\ol{y}>| & mixed with slide numbers \\
+  \end{tabular}
+  \end{center}
+  The same holds for \cs{olto}: \verb|<\olto{x}{y}->| means
+  \verb|<\ol{x}->|.
 \item Specifications can be combined with commas, as in any Beamer overlay
   specification: \verb|\only<\ol{a},\ol{c}>|.  Mode specifications work as
   usual: \verb!\only<\ol{a}|handout:0>!.
@@ -233,12 +247,14 @@ Ti\emph{k}Z's \verb|\node<...>|, and so on.
 \end{itemize}
 
 \begin{warning}
-  Do not write \verb|<\ol{a}->| or \verb|<\ol{a}+>| to mean ``from
-  \texttt{a} on''.  \cs{ol} expands to a complete range, \verb|{1}-{1}|,
-  so this produces \verb|{1}-{1}-|, which Beamer cannot read.  Beamer then
-  reports ``Missing number'' errors, and in non-stop mode (as used by most
-  editors and by \texttt{latexmk}) it keeps producing slides \emph{forever}.
-  Write \verb|<\olto{a}{}>| instead.
+  Dashes are handled by rewriting the specification before Beamer reads
+  it, so \cs{ol} or \cs{olto} must be written directly in the
+  specification.  If the specification is hidden in a macro, as in
+  \verb|\def\s{\ol{a}-}| followed by \verb|\only<\s>|, the dash is not seen;
+  \verb|\ol{a}| then expands to a complete range, \verb|{1}-{1}|, and
+  \verb|{1}-{1}-| makes Beamer report ``Missing number'' errors and, in
+  non-stop mode (as used by most editors and by \texttt{latexmk}), produce
+  slides \emph{forever}.  The same happens if a name contains braces.
 \end{warning}
 
 The second frame of the example presentation shows ranges and
@@ -297,7 +313,13 @@ either.
   \texttt{Unknown overlay `\meta{path}'.} &
   \cs{ol} or \cs{olto} refers to a step that was not declared for this
   frame (often a typo).  The reference stands for slide~0, so its content
-  is never shown and the frame is not made longer. \\
+  is never shown and the frame is not made longer (but with a dash after
+  it, as in \verb|<\ol{typo}->|, the content is shown from the first
+  slide). \\
+  \addlinespace
+  \texttt{`+' cannot follow \textbackslash ol or \textbackslash olto.} &
+  A \texttt{+} was written after \cs{ol} or \cs{olto}, which has no
+  meaning.  The \texttt{+} is ignored. \\
   \addlinespace
   \texttt{No overlays declared for this frame.} &
   The empty path was used in a frame without declarations.  Handled as
@@ -354,14 +376,15 @@ slide.
 \item Beamer's incremental specifications (\texttt{+}, \texttt{.}) and
   \cs{pause} count slides independently of named steps.  They can be used
   in the same frame, but they know nothing about the names.
-\item To detect where frames start, the package relies on the following
-  internal macros of Beamer, which a future version of Beamer could change
+\item To detect where frames start and to handle dashes, the package
+  relies on the following internal macros of Beamer, which a future version of Beamer could change
   (the package's regression tests check that they still behave as
   expected):
   \begin{itemize}
   \item \cs{beamer@doseveralframes} and \cs{beamer@autobreakframe};
   \item \cs{beamer@article@startframe} and \cs{beamer@endframe};
-  \item \cs{beamer@againname}.
+  \item \cs{beamer@againname};
+  \item \cs{beamer@masterdecode}.
   \end{itemize}
 \end{itemize}
 

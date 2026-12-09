@@ -14,6 +14,8 @@
   \begin{frame}
     \SPEC{a}\SPEC{b}\SPEC{b/d}\SPEC{}
     \only<\ol{a}>{\TYPE{only a}}%
+    \only<\ol{a}->{\TYPE{only a-}}%
+    \only<-\ol{b}>{\TYPE{only -b}}%
   \end{frame}
   \overlays{x}
   \frame{\SPEC{x}}
