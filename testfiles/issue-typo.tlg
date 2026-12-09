@@ -1,0 +1,588 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: undefined name
+============================================================
+--- frame 1, slide 1
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \let 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+[1
+]
+--- frame 1, slide 2
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \let 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+[2
+]
+--- frame 1, slide 3
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \let 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+[3
+]
+--- frame 1, slide 4
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \let 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+[4
+]
+--- frame 1, slide 5
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \global 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing = inserted for \ifnum.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+I was expecting to see `<', `=', or `>'. Didn't.
+! Missing number, treated as zero.
+<to be read again> 
+                   \pgfkeys@relax 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+! Missing number, treated as zero.
+<to be read again> 
+                   \let 
+l. ...  \end{frame}
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+[5
+]
+--- frame 1, slide 6
+RUNAWAY FRAME, aborting
+! I can't find file `nol-runaway-abort'.
+\SLIDE ...ME, aborting}\@@input nol-runaway-abort 
+                                                  \fi 
+l. ...  \end{frame}
+(Press Enter to retry, or Control-D to exit)
+Please type another input file name
+! Emergency stop.
+\SLIDE ...ME, aborting}\@@input nol-runaway-abort 
+                                                  \fi 
+l. ...  \end{frame}
+*** (job aborted, file error in nonstop mode)

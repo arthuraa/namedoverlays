@@ -1,0 +1,20 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: frame number reset by appendixnumberbeamer
+============================================================
+--- frame 1, slide 1
+ol(a) = {1}-{2}
+ol(a/y) = {2}-{2}
+ol(b) = {3}-{3}
+[1
+]
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\translate ' on input line ....
+--- frame 1, slide 1
+ol(a) = {1}-{1}
+ol(a/y) = {2}-{2}
+ol(b) = {3}-{3}
+[2
+]
+============================================================

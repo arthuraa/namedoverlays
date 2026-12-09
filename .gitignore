@@ -6,3 +6,5 @@
 *.snm
 *.toc
 *.vrb
+*.pdf
+build/

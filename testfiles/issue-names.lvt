@@ -1,0 +1,59 @@
+% KNOWN ISSUES: naming and referring to overlays.  The .tlg records the
+% current behaviour.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+% pgfkeys trims spaces around names when declaring, but \ol does not.
+% EXPECTED: all three references resolve to {1}-{1}.
+% CURRENT:  only the one without surrounding spaces does.
+\BEGINTEST{spaces around names in references}
+  \overlays{  first step  , second}
+  \begin{frame}\SLIDE
+    \SPEC{first step}\SPEC{ first step}\SPEC{first step }\SPEC{second}
+  \end{frame}
+\ENDTEST
+
+% Numeric names work.
+\BEGINTEST{numeric names}
+  \overlays{1, 2={1, 2}}
+  \begin{frame}\SLIDE
+    \SPEC{1}\SPEC{2}\SPEC{2/1}\SPEC{2/2}
+  \end{frame}
+\ENDTEST
+
+% Beamer decides how many slides a frame has by looking at the overlay
+% specifications that are actually used.  Declared leaves that are never
+% referenced do not produce slides.
+% EXPECTED (arguably): the frame has as many slides as declared leaves.
+% CURRENT:  the frame has two slides.
+\BEGINTEST{unreferenced trailing leaves}
+  \overlays{a, b, c, d}
+  \begin{frame}\SLIDE
+    \TRACE{b}{\ol{b}}
+  \end{frame}
+\ENDTEST
+
+% \ol yields a range, so it cannot be combined with Beamer's own syntax for
+% open ranges, and there is no command that yields a single slide number.
+% The open range must be written with \olto and an empty second argument.
+\BEGINTEST{open ranges}
+  \overlays{a, b, c}
+  \begin{frame}\SLIDE
+    \SPECTO{b}{}\SPECTO{}{b}
+    \TRACE{b ->}{\olto{b}{}}
+    \TRACE{-> b}{\olto{}{b}}
+  \end{frame}
+\ENDTEST
+
+% A "/" in a declared name is interpreted by pgfkeys as a path separator.
+% EXPECTED: a readable error from namedoverlays.
+% CURRENT:  a pgfkeys "I do not know the key" error.
+\BEGINTEST{slash in a declared name}
+  \overlays{x/y}
+\ENDTEST
+
+\END

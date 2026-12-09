@@ -1,0 +1,16 @@
+% KNOWN ISSUE: a typo in an overlay name.  See issue-runaway.lvt.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+\BEGINTEST{undefined name}
+  \overlays{a, b}
+  \begin{frame}\SLIDE
+    \TRACE{typo}{\ol{c}}
+  \end{frame}
+\ENDTEST
+
+\END

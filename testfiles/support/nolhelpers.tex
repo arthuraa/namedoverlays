@@ -1,0 +1,33 @@
+% Helpers for the namedoverlays regression tests.  Each test logs, for every
+% slide of every frame, which overlay specifications are active, so that the
+% .tlg files record the observable behaviour of the package.
+\makeatletter
+
+% \SLIDE: log the current frame and slide.  As a safety net against runaway
+% frames (Beamer keeps producing slides forever when an overlay specification
+% expands to garbage), abort the run after 5 slides in one frame.  \END cannot
+% be used here because we are inside a box; reading a missing file in
+% nonstopmode is a fatal error, which ends the run immediately.
+\newcommand\SLIDE{%
+  \TYPE{--- frame \the\c@framenumber, slide \number\beamer@slideinframe}%
+  \ifnum\beamer@slideinframe>5 \TYPE{RUNAWAY FRAME, aborting}\@@input nol-runaway-abort \fi
+}
+
+% \SPEC{path}: log the expansion of \ol{path} (only on the first slide).
+\newcommand\SPEC[1]{%
+  \ifnum\beamer@slideinframe=1
+    \edef\nol@tmp{\ol{#1}}\TYPE{ol(\detokenize{#1}) = \expandafter\strip@prefix\meaning\nol@tmp}%
+  \fi}
+
+% \SPECTO{from}{to}: log the expansion of \olto{from}{to}.
+\newcommand\SPECTO[2]{%
+  \ifnum\beamer@slideinframe=1
+    \edef\nol@tmp{\olto{#1}{#2}}%
+    \TYPE{olto(\detokenize{#1}, \detokenize{#2}) = \expandafter\strip@prefix\meaning\nol@tmp}%
+  \fi}
+
+% \TRACE{label}{overlay spec}: log "label" on the slides where the overlay
+% specification is active.
+\newcommand\TRACE[2]{\only<#2>{\TYPE{  on: #1}}}
+
+\makeatother

@@ -1,0 +1,65 @@
+% KNOWN ISSUES: associating declarations with frames.
+%
+% \overlays stores its results under the number framenumber+1, and the slide
+% counter is only reset when framenumber is stepped.  Anything that breaks the
+% assumption "the next frame has number framenumber+1 and \overlays is called
+% exactly once before it" misbehaves.  The .tlg records the current behaviour.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+% EXPECTED: either an error, or the declarations accumulate (c=3, d=4) and the
+%           whole frame is 1-4.
+% CURRENT:  they accumulate, but the whole frame is only 3-4.
+\BEGINTEST{two declarations before one frame}
+  \overlays{a, b}
+  \overlays{c, d}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{b}\SPEC{c}\SPEC{d}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+% noframenumbering frames do not step framenumber.
+% EXPECTED: p and q are defined in the unnumbered frame, and not in the next.
+% CURRENT:  they are undefined in the unnumbered frame (\ol expands to
+%           \pgfkeys@relax) and leak into the next frame.
+\BEGINTEST{noframenumbering}
+  \overlays{p, q}
+  \begin{frame}[noframenumbering]\SLIDE
+    \SPEC{p}\SPEC{q}
+  \end{frame}
+  \begin{frame}\SLIDE
+    \SPEC{p}\SPEC{q}
+  \end{frame}
+\ENDTEST
+
+% \overlays inside a frame declares overlays for the *following* frame, and
+% the frame body is executed once per slide, so the slide counter keeps
+% growing.
+% EXPECTED: x=1, y=2 in the following frame (or an error).
+% CURRENT:  the following frame sees whatever the last slide produced.
+\BEGINTEST{\protect\overlays inside a frame with several slides}
+  \begin{frame}\SLIDE
+    \overlays{x, y}%
+    \only<3>{}%
+  \end{frame}
+  \begin{frame}\SLIDE
+    \SPEC{x}\SPEC{y}
+  \end{frame}
+\ENDTEST
+
+% A frame that has no declarations does not reset the counter either: the
+% counter is only reset when framenumber is stepped, so this case works.  It
+% is here as a contrast to the previous one.
+\BEGINTEST{declarations after a frame without declarations}
+  \begin{frame}\SLIDE\only<2>{}\end{frame}
+  \overlays{x, y}
+  \begin{frame}\SLIDE
+    \SPEC{x}\SPEC{y}
+  \end{frame}
+\ENDTEST
+
+\END

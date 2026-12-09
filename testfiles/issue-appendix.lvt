@@ -1,0 +1,27 @@
+% KNOWN ISSUE: frames that share a frame number share declarations.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{appendixnumberbeamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+% appendixnumberbeamer (and anything else that resets framenumber) makes
+% frames share keys.
+% EXPECTED: a/y and b are undefined in the appendix frame.
+% CURRENT:  they keep the values from the main-matter frame with the same
+%           number.
+\BEGINTEST{frame number reset by appendixnumberbeamer}
+  \overlays{a={x, y}, b}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/y}\SPEC{b}
+  \end{frame}
+  \appendix
+  \overlays{a={x}}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/y}\SPEC{b}
+  \end{frame}
+\ENDTEST
+
+\END
