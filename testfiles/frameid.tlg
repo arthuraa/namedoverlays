@@ -1,0 +1,143 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: two declarations before one frame
+============================================================
+--- frame 1, slide 1
+ol(a) = {1}-{1}
+ol(b) = {2}-{2}
+ol(c) = {3}-{3}
+ol(d) = {4}-{4}
+ol() = {1}-{4}
+[1
+]
+============================================================
+============================================================
+TEST 2: noframenumbering
+============================================================
+--- frame 1, slide 1
+ol(p) = {1}-{1}
+ol(q) = {2}-{2}
+[2
+]
+--- frame 1, slide 2
+ on: q
+[3
+]
+--- frame 2, slide 1
+ol(r) = {1}-{1}
+[4
+]
+============================================================
+============================================================
+TEST 3: hidden frame
+============================================================
+--- frame 3, slide 1
+ol(r) = {1}-{1}
+ol(s) = {2}-{2}
+ol() = {1}-{2}
+[5
+]
+============================================================
+============================================================
+TEST 4: allowframebreaks
+============================================================
+--- frame 4, slide 1
+Underfull \vbox (badness 1281) detected at line 50
+\vbox(255.68846+0.0)x0.0, glue set 2.34026
+.\penalty 10000
+.\vbox(0.0+0.0)x0.0
+.\penalty 10000
+.\penalty 10000
+.\penalty 10000
+.\penalty 10000
+.\glue 0.0 plus 109.25697
+.\penalty 10000
+.\penalty 10000
+.\glue 0.0
+.\vbox(0.0+0.0)x0.0
+[6
+]
+--- frame 5, slide 1
+ol(r) = {1}-{1}
+ol() = {1}-{1}
+[7
+]
+============================================================
+============================================================
+TEST 5: \protect \overlays \space inside a frame
+============================================================
+--- frame 6, slide 1
+! Package namedoverlays Error: \overlays cannot be used inside a frame.
+See the namedoverlays package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...  \end{frame}
+Move it just before the frame to which it applies.
+[8
+]
+--- frame 6, slide 2
+! Package namedoverlays Error: \overlays cannot be used inside a frame.
+See the namedoverlays package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...  \end{frame}
+Move it just before the frame to which it applies.
+[9
+]
+--- frame 7, slide 1
+ol(z) = {1}-{1}
+ol() = {1}-{1}
+[10
+]
+============================================================
+============================================================
+TEST 6: frame number reset by appendixnumberbeamer
+============================================================
+--- frame 1, slide 1
+ol(a) = {1}-{2}
+ol(a/y) = {2}-{2}
+ol(b) = {3}-{3}
+[11
+]
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\translate ' on input line ....
+--- frame 1, slide 1
+ol(a) = {1}-{1}
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `a/y'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `a/y'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ol(a/y) = {0}-{0}
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `b'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `b'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ol(b) = {0}-{0}
+[12
+]
+============================================================

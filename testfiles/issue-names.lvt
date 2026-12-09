@@ -52,9 +52,11 @@
 
 % A "/" in a declared name is interpreted by pgfkeys as a path separator.
 % EXPECTED: a readable error from namedoverlays.
-% CURRENT:  a pgfkeys "I do not know the key" error.
+% CURRENT:  a pgfkeys "I do not know the key" error, reported when the next
+%           frame starts rather than at \overlays.
 \BEGINTEST{slash in a declared name}
   \overlays{x/y}
+  \begin{frame}\SLIDE\end{frame}
 \ENDTEST
 
 \END

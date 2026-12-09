@@ -126,3 +126,30 @@ followed by the required stuff, so I'm ignoring it.
 [6
 ]
 ============================================================
+============================================================
+TEST 5: reference outside of a frame
+============================================================
+--- frame 5, slide 1
+ol(a) = {1}-{1}
+[7
+]
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `a'.
+l. ...  \edef\x{\ol{a}
+                     }\TYPE{outside: \meaning\x}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `a'.
+l. ...  \edef\x{\ol{a}
+                     }\TYPE{outside: \meaning\x}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+outside: macro:->{0}-{0}
+============================================================

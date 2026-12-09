@@ -1,0 +1,23 @@
+% Article mode (beamerarticle) processes frames through different internals.
+% In this mode overlay specifications have no effect (everything is shown),
+% but \ol must still resolve.
+\input{regression-test}
+\documentclass{article}
+\usepackage{beamerarticle}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+\BEGINTEST{article mode}
+  \overlays{a, b={c, d}}
+  \begin{frame}
+    \SPEC{a}\SPEC{b}\SPEC{b/d}\SPEC{}
+    \only<\ol{a}>{\TYPE{only a}}%
+  \end{frame}
+  \overlays{x}
+  \frame{\SPEC{x}}
+  \frame{\SPEC{x}}
+\ENDTEST
+
+\END

@@ -39,4 +39,11 @@
   \end{frame}
 \ENDTEST
 
+% Outside of frames there are no overlays.
+\BEGINTEST{reference outside of a frame}
+  \overlays{a}
+  \begin{frame}\SLIDE\SPEC{a}\end{frame}
+  \edef\x{\ol{a}}\TYPE{outside: \meaning\x}
+\ENDTEST
+
 \END
