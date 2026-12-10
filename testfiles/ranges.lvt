@@ -1,0 +1,76 @@
+% Dashes next to \ol and \olto: open ranges and ranges between overlays.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+% Each of these used to make Beamer produce slides forever.  A dash after
+% \ol{x} takes the first slide of x; a dash before \ol{y} takes the last
+% slide of y.
+\BEGINTEST{dashes next to \ol}
+  \overlays{a, b={b1, b2}, c, d}
+  \begin{frame}\SLIDE
+    \TRACE{b-}{\ol{b}-}
+    \TRACE{b -}{\ol{ b } -}
+    \TRACE{-b}{-\ol{b}}
+    \TRACE{- b}{- \ol{b}}
+    \TRACE{1-b}{1-\ol{b}}
+    \TRACE{b-5}{\ol{b}-5}
+    \TRACE{a-c}{\ol{a}-\ol{c}}
+    \TRACE{b/b2-c}{\ol{b/b2}-\ol{c}}
+    \TRACE{a,c-}{\ol{a},\ol{c}-}
+    \TRACE{b-|handout:0}{\ol{b}-|handout:0}
+    \TRACE{d}{\ol{d}}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{dashes next to \olto}
+  \overlays{a, b, c, d}
+  \begin{frame}\SLIDE
+    \TRACE{(b to c)-}{\olto{b}{c}-}
+    \TRACE{-(a to b)}{-\olto{a}{b}}
+    \TRACE{(a to a)-(c to d)}{\olto{a}{a}-\olto{c}{d}}
+    \TRACE{a-(b to c)}{\ol{a}-\olto{b}{c}}
+    \TRACE{(a to b)-c}{\olto{a}{b}-\ol{c}}
+    \TRACE{reversed (c to a)}{\olto{c}{a}}
+  \end{frame}
+\ENDTEST
+
+% Dashes work with the other Beamer commands that take overlay
+% specifications.
+\BEGINTEST{other commands}
+  \overlays{a, b, c}
+  \begin{frame}\SLIDE
+    \alt<-\ol{b}>{\TYPE{  alt -b: first}}{\TYPE{  alt -b: second}}
+    \temporal<\ol{b}->{\TYPE{  temporal b-: before}}%
+      {\TYPE{  temporal b-: during}}{\TYPE{  temporal b-: after}}
+    \onslide<\ol{c}->{\only<\ol{a}-\ol{b}>{\TYPE{  nested: on}}}
+  \end{frame}
+\ENDTEST
+
+% Unknown overlays still count as slide 0, so "\ol{zz}-" is reported and
+% then means "from the start".
+\BEGINTEST{unknown overlay before a dash}
+  \overlays{a, b}
+  \begin{frame}\SLIDE
+    \TRACE{zz-}{\ol{zz}-}
+    \TRACE{b}{\ol{b}}
+  \end{frame}
+\ENDTEST
+
+% Nothing is rewritten: \ol only expands, so dashes work even when the
+% specification is hidden in a macro.
+\BEGINTEST{specification in a macro}
+  \overlays{a, b, c}
+  \begin{frame}\SLIDE
+    \def\spec{\ol{b}}\def\specfrom{\ol{b}-}\def\specuntil{-\ol{b}}%
+    \TRACE{spec}{\spec}
+    \TRACE{spec from}{\specfrom}
+    \TRACE{spec until}{\specuntil}
+    \TRACE{c}{\ol{c}}
+  \end{frame}
+\ENDTEST
+
+\END

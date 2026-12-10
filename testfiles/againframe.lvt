@@ -1,0 +1,40 @@
+% \againframe repeats a frame with the overlays declared for the original
+% frame, even though it steps the frame number.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+\BEGINTEST{\protect\againframe}
+  \overlays{a, b}
+  \begin{frame}[label=first]\SLIDE
+    \TRACE{a}{\ol{a}}\TRACE{b}{\ol{b}}
+  \end{frame}
+  \overlays{x, y, z}
+  \begin{frame}[label=second]\SLIDE
+    \TRACE{x}{\ol{x}}\TRACE{z}{\ol{z}}
+  \end{frame}
+  \begin{frame}\SLIDE\end{frame}
+  \againframe{second}
+  \againframe{first}
+\ENDTEST
+
+\BEGINTEST{\protect\againframe\space with an overlay specification}
+  \againframe<2>{first}
+\ENDTEST
+
+% Declarations made just before \againframe take precedence.
+\BEGINTEST{\protect\againframe\space with its own declarations}
+  \overlays{b, a}
+  \againframe{first}
+\ENDTEST
+
+% A labelled frame without declarations does not inherit anything.
+\BEGINTEST{labelled frame without declarations}
+  \begin{frame}[label=nodecl]\SLIDE\only<2>{}\end{frame}
+  \againframe{nodecl}
+\ENDTEST
+
+\END

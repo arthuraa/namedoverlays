@@ -1,0 +1,84 @@
+% Declarations are bound to the next frame that Beamer processes, regardless
+% of what happens to the frame number.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{appendixnumberbeamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+% Several declarations before one frame add up.
+\BEGINTEST{two declarations before one frame}
+  \overlays{a, b}
+  \overlays{c, d}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{b}\SPEC{c}\SPEC{d}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+% noframenumbering frames do not step framenumber.
+\BEGINTEST{noframenumbering}
+  \overlays{p, q}
+  \begin{frame}[noframenumbering]\SLIDE
+    \SPEC{p}\SPEC{q}\TRACE{q}{\ol{q}}
+  \end{frame}
+  \overlays{r}
+  \begin{frame}\SLIDE
+    \SPEC{r}
+  \end{frame}
+\ENDTEST
+
+% Hidden frames do not produce slides, but they still consume their
+% declarations.
+\BEGINTEST{hidden frame}
+  \overlays{p, q}
+  \begin{frame}<0>\SLIDE
+    \SPEC{p}
+  \end{frame}
+  \overlays{r, s}
+  \begin{frame}\SLIDE
+    \SPEC{r}\SPEC{s}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+% Frames with allowframebreaks consume their declarations too (Beamer does
+% not support overlays in them, so we do not test any further).
+\BEGINTEST{allowframebreaks}
+  \overlays{p, q}
+  \begin{frame}[allowframebreaks]\SLIDE
+  \end{frame}
+  \overlays{r}
+  \begin{frame}\SLIDE
+    \SPEC{r}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+% \overlays inside a frame is an error, and declares nothing.
+\BEGINTEST{\protect\overlays\space inside a frame}
+  \begin{frame}\SLIDE
+    \overlays{x, y}%
+    \only<2>{}%
+  \end{frame}
+  \overlays{z}
+  \begin{frame}\SLIDE
+    \SPEC{z}\SPEC{}
+  \end{frame}
+\ENDTEST
+
+% appendixnumberbeamer resets framenumber; frames that share a number must
+% not share declarations.
+\BEGINTEST{frame number reset by appendixnumberbeamer}
+  \setcounter{framenumber}{0}
+  \overlays{a={x, y}, b}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/y}\SPEC{b}
+  \end{frame}
+  \appendix
+  \overlays{a={x}}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/y}\SPEC{b}
+  \end{frame}
+\ENDTEST
+
+\END

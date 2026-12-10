@@ -1,0 +1,42 @@
+% Declarations apply to the next frame only, and the slide count restarts on
+% every frame.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+\BEGINTEST{consecutive frames}
+  \overlays{a, b, c}
+  \begin{frame}\SLIDE \TRACE{c}{\ol{c}}\end{frame}
+  \overlays{x, y}
+  \begin{frame}\SLIDE \SPEC{x}\SPEC{y}\TRACE{y}{\ol{y}}\end{frame}
+\ENDTEST
+
+\BEGINTEST{frame without declarations in between}
+  \begin{frame}\SLIDE \only<2>{}\end{frame}
+  \overlays{p, q}
+  \begin{frame}\SLIDE \SPEC{p}\SPEC{q}\TRACE{q}{\ol{q}}\end{frame}
+\ENDTEST
+
+\BEGINTEST{\protect\frame command form}
+  \overlays{p, q}
+  \frame{\SLIDE \TRACE{p}{\ol{p}}\TRACE{q}{\ol{q}}}
+\ENDTEST
+
+\BEGINTEST{fragile frame}
+  \overlays{p, q}
+  \begin{frame}[fragile]\SLIDE
+    \TRACE{p}{\ol{p}}\TRACE{q}{\ol{q}}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{frame with label and options}
+  \overlays{p, q}
+  \begin{frame}[label=lbl,t]{Title}\SLIDE
+    \TRACE{p}{\ol{p}}\TRACE{q}{\ol{q}}
+  \end{frame}
+\ENDTEST
+
+\END

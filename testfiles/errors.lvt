@@ -1,0 +1,49 @@
+% References to overlays that do not exist raise an error that names the
+% overlay, and expand to slide 0, so that nothing is shown and the frame does
+% not get longer.  (Before this was fixed, Beamer produced slides forever; the
+% \SLIDE helper would abort the run.)
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+\BEGINTEST{unknown name}
+  \overlays{a, b}
+  \begin{frame}\SLIDE
+    \TRACE{typo}{\ol{c}}
+    \TRACE{b}{\ol{b}}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{unknown name in a range}
+  \overlays{a, b}
+  \begin{frame}\SLIDE
+    \SPECTO{a}{c}
+    \TRACE{a -> typo}{\olto{a}{c}}
+    \TRACE{b}{\ol{b}}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{unknown child}
+  \overlays{a={x}}
+  \begin{frame}\SLIDE
+    \SPEC{a/y}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{frame without declarations}
+  \begin{frame}\SLIDE
+    \TRACE{whole frame}{\ol{}}
+  \end{frame}
+\ENDTEST
+
+% Outside of frames there are no overlays.
+\BEGINTEST{reference outside of a frame}
+  \overlays{a}
+  \begin{frame}\SLIDE\SPEC{a}\end{frame}
+  \edef\x{\ol{a}}\TYPE{outside: \meaning\x}
+\ENDTEST
+
+\END

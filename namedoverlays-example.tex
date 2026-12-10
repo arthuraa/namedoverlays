@@ -1,0 +1,51 @@
+% Example presentation for the namedoverlays package.
+%
+% The lines between "% <name>" and "% </name>" markers are included verbatim
+% in the documentation (namedoverlays-doc.tex).
+\documentclass{beamer}
+\usepackage{namedoverlays}
+
+\setbeamertemplate{navigation symbols}{}
+
+\begin{document}
+
+% <basic>
+\overlays{
+  intro,
+  proof={base case, inductive step},
+  conclusion,
+}
+\begin{frame}{A proof by induction}
+  \begin{itemize}
+  \item<\ol{intro}-> We prove $P(n)$ for all $n$.
+  \item<\ol{proof}> Proof:
+    \begin{itemize}
+    \item<\olto{proof/base case}{proof}> $P(0)$ holds.
+    \item<\olto{proof/inductive step}{proof}> $P(n)$ implies $P(n+1)$.
+    \end{itemize}
+  \item<\ol{conclusion}-> Hence $P(n)$ for all $n$.
+  \end{itemize}
+  \only<\ol{proof/inductive step}>{\alert{Assume $P(n)$.}}
+\end{frame}
+% </basic>
+
+% <ranges>
+\overlays{
+  first={first sub, other sub},
+  other={first sub, other sub},
+}
+\begin{frame}{Ranges and combinations}
+  \begin{itemize}
+  \item<\olto{first}{other/first sub}>
+    \texttt{first} $\to$ \texttt{other/first sub}
+  \item<\ol{first}> \texttt{first}
+  \item<\ol{other}> \texttt{other}
+  \item<\ol{first/other sub}-> \texttt{first/other sub} $\to$ end
+  \item<-\ol{first}> start $\to$ \texttt{first}
+  \item<\ol{first/first sub},\ol{other/other sub}>
+    \texttt{first/first sub} or \texttt{other/other sub}
+  \end{itemize}
+\end{frame}
+% </ranges>
+
+\end{document}

@@ -1,0 +1,31 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+(namedoverlays.sty
+Package: namedoverlays ....-..-.. v... Named overlays for Beamer
+! Package namedoverlays Error: Option `overlays' must be a command name, not `x y'.
+For immediate help type H <return>.
+ ...                                              
+l. ...\ProcessKeyOptions[namedoverlays]
+Give the name of the command without a backslash, for example overlays=myoverlays to define \myoverlays, or overlays= (with no value) to leave the command undefined. The option is ignored.
+\namedoverlays@lastid=\count...
+\g__namedoverlays_slide_int=\count...
+\g__namedoverlays_errors_int=\count...
+\l__namedoverlays_errors_int=\count...
+! Package namedoverlays Error: Command \ol already defined.
+For immediate help type H <return>.
+ ...                                              
+l. ......ys_define:nN { ol } \__namedoverlays_ol:n
+Another package (or your document) already defines \ol, so namedoverlays does not define it. To use another name, load the package with the option ol=<name>, for example \usepackage[ol=myol]{namedoverlays} to define \myol. With ol= (no value), the command is not defined.
+) (nolpreamble.tex
+! Package namedoverlays Error: Command \overlays redefined after namedoverlays was loaded.
+For immediate help type H <return>.
+ ...                                              
+l. ...\begin{document}
+A package loaded after namedoverlays redefines \overlays, so it no longer works as described in the namedoverlays documentation. To use another name, load namedoverlays with the option overlays=<name>, for example \usepackage[overlays=myoverlays]{namedoverlays} to define \myoverlays.
+============================================================
+TEST 1: resulting definitions
+============================================================
+\ol: macro:->\overline 
+\olto: undefined
+\overlays: macro:#1#2->#2
+============================================================

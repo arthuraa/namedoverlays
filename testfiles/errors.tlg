@@ -1,0 +1,155 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: unknown name
+============================================================
+--- frame 1, slide 1
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `c'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `c'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+[1
+]
+--- frame 1, slide 2
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `c'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `c'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ on: b
+[2
+]
+============================================================
+============================================================
+TEST 2: unknown name in a range
+============================================================
+--- frame 2, slide 1
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `c'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+olto(a, c) = {0},{1}-{0},{0}
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `c'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+[3
+]
+--- frame 2, slide 2
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `c'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ on: b
+[4
+]
+============================================================
+============================================================
+TEST 3: unknown child
+============================================================
+--- frame 3, slide 1
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `a/y'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `a/y'.
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ol(a/y) = {0},{0}-{0},{0}
+[5
+]
+============================================================
+============================================================
+TEST 4: frame without declarations
+============================================================
+--- frame 4, slide 1
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: No overlays declared for thi...
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: No overlays declared for thi...
+l. ...  \end{frame}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+[6
+]
+============================================================
+============================================================
+TEST 5: reference outside of a frame
+============================================================
+--- frame 5, slide 1
+ol(a) = {1},{1}-{1},{1}
+[7
+]
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `a'.
+l. ...  \edef\x{\ol{a}
+                     }\TYPE{outside: \meaning\x}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `a'.
+l. ...  \edef\x{\ol{a}
+                     }\TYPE{outside: \meaning\x}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+outside: macro:->{0},{0}-{0},{0}
+============================================================

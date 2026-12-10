@@ -1,0 +1,42 @@
+% Package options that rename the user-facing commands and the frame option.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage[ol=step, olto=steps, overlays=declare,
+            frameoption=steps]{namedoverlays}
+\makeatletter
+\newcommand\SHOW[1]{\TYPE{\string#1: \ifdefined#1defined\else undefined\fi}}
+\newcommand\FIRST[1]{\ifnum\beamer@slideinframe=1 #1\fi}
+\newcommand\ON[1]{\TYPE{  slide \the\beamer@slideinframe: #1}}
+\makeatother
+\begin{document}
+\START
+
+\BEGINTEST{default names are not defined}
+  \SHOW\ol\SHOW\olto\SHOW\overlays
+  \SHOW\step\SHOW\steps\SHOW\declare
+\ENDTEST
+
+\BEGINTEST{renamed commands}
+  \declare{a, b={c, d}}
+  \begin{frame}
+    \FIRST{\edef\x{\step{b}}\TYPE{step(b) = \meaning\x}}%
+    \FIRST{\edef\x{\steps{a}{b/c}}\TYPE{steps(a, b/c) = \meaning\x}}%
+    \only<\step{b/d}>{\ON{b/d}}%
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{renamed frame option}
+  \begin{frame}[steps={x, y}]
+    \only<\step{y}>{\ON{y}}%
+  \end{frame}
+\ENDTEST
+
+% Messages use the names chosen by the user.
+\BEGINTEST{messages}
+  \declare{}
+  \begin{frame}
+    \declare{z}
+  \end{frame}
+\ENDTEST
+
+\END

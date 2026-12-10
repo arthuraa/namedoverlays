@@ -1,0 +1,17 @@
+% Frames excluded by \includeonlyframes consume their declarations.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\includeonlyframes{keep}
+\begin{document}
+\START
+
+\BEGINTEST{excluded frame}
+  \overlays{p, q}
+  \begin{frame}[label=skip]\SLIDE\SPEC{p}\end{frame}
+  \overlays{r}
+  \begin{frame}[label=keep]\SLIDE\SPEC{r}\SPEC{}\end{frame}
+\ENDTEST
+
+\END

@@ -1,12 +1,31 @@
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{namedoverlays}[2025/12/31 Named overlays for Beamer]
+% namedoverlays.sty -- named overlay specifications for Beamer.
+%
+% Copyright (C) 2025-2026 Arthur Azevedo de Amorim
+%
+% This work may be distributed and/or modified under the conditions of the
+% LaTeX Project Public License, either version 1.3c of this license or (at
+% your option) any later version.  The latest version of this license is in
+%   https://www.latex-project.org/lppl.txt
+% and version 1.3c or later is part of all distributions of LaTeX version
+% 2008 or later.
+%
+% This work has the LPPL maintenance status `maintained'.
+%
+% https://github.com/arthuraa/namedoverlays
+% The Current Maintainer of this work is Arthur Azevedo de Amorim.
+%
+% This work consists of the files namedoverlays.sty, namedoverlays-doc.tex
+% and namedoverlays-example.tex.
 
-\RequirePackage{pgfkeys}
+% The 2022/06/01 kernel is needed for the generic command hooks, for expl3
+% with \keyval_parse:nnn, and for \ProcessKeyOptions.
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]
+\ProvidesPackage{namedoverlays}[2026/12/09 v1.0 Named overlays for Beamer]
 
 % The namedoverlays package allows declaring named Beamer overlay
 % specifications.  For example, consider the following declaration:
 %
-% \setoverlays{
+% \overlays{
 %   first={
 %     first sub,
 %     other sub,
@@ -27,98 +46,621 @@
 % other/other sub -> 4
 %
 % "first" and "other" are compound specifications, which comprise several
-% slides.  The remaining ones are atomic specifications, which comprise only one
-% slide.
+% slides.  The remaining ones are atomic specifications, which comprise only
+% one slide.
 
-% The number of slides we have already covered
-\newcounter{slidecount}[framenumber]
+% Package options
+% ---------------
+%
+% The user-facing commands are \ol, \olto and \overlays, and the frame option
+% is "overlays".  Other packages use some of these names (for example, \ol is
+% \overline in statex and \overlays is defined by beamerprosper), so each name
+% can be changed with a package option:
+%
+%   \usepackage[ol=myol, olto=myolto, overlays=declare,
+%               frameoption=steps]{namedoverlays}
+%
+% defines \myol, \myolto, \declare and the frame option "steps".  Names are
+% given without a backslash: LaTeX expands package options when it records
+% them, so "ol=\myol" would fail because \myol is not defined yet.  An empty
+% value ("ol=") leaves the command undefined.  The commands are
+% defined at the end of the package; if a name is already taken, we report an
+% error instead of overwriting it (see "User-facing commands" below).
+\ExplSyntaxOn
+\tl_new:N \g__namedoverlays_ol_cs_tl
+\tl_new:N \g__namedoverlays_olto_cs_tl
+\tl_new:N \g__namedoverlays_overlays_cs_tl
+\tl_gset:Nn \g__namedoverlays_ol_cs_tl { \ol }
+\tl_gset:Nn \g__namedoverlays_olto_cs_tl { \olto }
+\tl_gset:Nn \g__namedoverlays_overlays_cs_tl { \overlays }
+\str_new:N \g__namedoverlays_frameoption_str
+\str_gset:Nn \g__namedoverlays_frameoption_str { overlays }
 
-% \overlay@begin{path} begins the definition of an overlay specification under
-% "path", which should be a relative PGF path.
-\def\overlay@begin#1{%
-  \edef\overlay@firstslide{\the\numexpr\value{slidecount}+1\relax}%
-  % HACK: Though this is not officially documented in pgfkeys, adding "\global"
-  % here makes the definition global.  We put this here because "\overlay@begin"
-  % can be called in several nested groups.
-  \global\pgfkeyslet{#1/.first}{\overlay@firstslide}%
-}
-% \overlay@end{path} ends the definition of the overlay specification "path".
-\def\overlay@end#1{%
-  \edef\overlay@lastslide{\the\value{slidecount}}%
-  % HACK: Ditto above.
-  \global\pgfkeyslet{#1/.last}{\overlay@lastslide}%
-}
+% \__namedoverlays_set_name:nn{key}{value} sets the name of a command: "value"
+% is the name of the command without a backslash (or, for robustness, a single
+% control sequence), or empty.
+\cs_new_protected:Npn \__namedoverlays_set_name:nn #1#2
+  {
+    \tl_if_blank:nTF {#2}
+      { \tl_gclear:c { g__namedoverlays_#1_cs_tl } }
+      {
+        \bool_lazy_and:nnTF
+          { \tl_if_single_token_p:n {#2} }
+          { \token_if_cs_p:N #2 }
+          { \tl_gset:cn { g__namedoverlays_#1_cs_tl } {#2} }
+          {
+            \__namedoverlays_if_valid_name:eTF { \tl_trim_spaces:n {#2} }
+              {
+                \tl_gset:ce { g__namedoverlays_#1_cs_tl }
+                  { \exp_not:c { \tl_trim_spaces:n {#2} } }
+              }
+              { \msg_error:nnnn { namedoverlays } { invalid-name } {#1} {#2} }
+          }
+      }
+  }
+% A valid name consists of letters (and @), so that the command can be
+% written as \name in a document.
+\prg_new_conditional:Npnn \__namedoverlays_if_valid_name:n #1 { TF }
+  {
+    \regex_match:nnTF { \A [A-Za-z@]+ \Z } {#1}
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \__namedoverlays_if_valid_name:n
+  { e } { TF }
+\keys_define:nn { namedoverlays }
+  {
+    ol .code:n = \__namedoverlays_set_name:nn { ol } {#1} ,
+    olto .code:n = \__namedoverlays_set_name:nn { olto } {#1} ,
+    overlays .code:n = \__namedoverlays_set_name:nn { overlays } {#1} ,
+    frameoption .code:n =
+      \str_gset:Ne \g__namedoverlays_frameoption_str
+        { \tl_trim_spaces:n {#1} } ,
+  }
 
-% \overlay@children{path}{children} sets up all overlay definitions in
-% "children" using "path" as the prefix.
-\def\overlay@children#1#2{%
-  \pgfkeys{%
-    #1/.unknown/.code={%
-      \edef\overlay@name{\pgfkeyscurrentpath/\pgfkeyscurrentname}%
-      \overlay@node{\overlay@name}{##1}%
-    },%
-    #1/.cd,%
-    #2%
-  }%
-}
+% \__namedoverlays_name:n{key} is the name of a command as chosen by the user,
+% for use in messages (the default name if the command is not defined).
+\cs_new:Npn \__namedoverlays_name:n #1
+  {
+    \tl_if_empty:cTF { g__namedoverlays_#1_cs_tl }
+      { \iow_char:N \\ #1 }
+      { \exp_last_unbraced:Nv \token_to_str:N { g__namedoverlays_#1_cs_tl } }
+  }
 
-% \overlay@node{path}{children} sets up the specification "path" and its
-% (possibly empty) set of children.
-\def\overlay@node#1#2{%
-  \overlay@begin{#1}%
-  \ifx#2\pgfkeysnovalue%
-    % If there are no children, this is an atomic specification, so we move to
-    % the next slide.
-    \stepcounter{slidecount}%
-  \else%
-    % If there are children, we process them recursively. We do not step the
-    % counter because a compound specification does not correspond to any
-    % particular slide; only its leaves do.  We wrap the recursive call in a
-    % group to restore the definition of \overlay@name after we are done.
-    {\overlay@children{#1}{#2}}%
+\msg_new:nnnn { namedoverlays } { invalid-name }
+  { Option~`#1'~must~be~a~command~name,~not~`\tl_to_str:n {#2}'. }
+  {
+    Give~the~name~of~the~command~without~a~backslash,~for~example~
+    #1=my#1~to~define~\iow_char:N\\my#1,~or~#1=~(with~no~value)~to~leave~
+    the~command~undefined.~The~option~is~ignored.
+  }
+\ExplSyntaxOff
+\ProcessKeyOptions[namedoverlays]
+
+% How declarations are associated with frames
+% --------------------------------------------
+%
+% Beamer's frame number does not identify a frame: [noframenumbering] and
+% hidden frames do not step it, packages such as appendixnumberbeamer reset it,
+% and \againframe steps it.  Instead, \overlays only queues its argument in
+% \namedoverlays@pending, and the queue is processed when the next frame
+% starts. Each frame with declarations gets a fresh identifier,
+% \namedoverlays@frameid, and its overlays are stored in macros named
+% "namedoverlays@@<identifier>/<path>/<field>" (see "Declarations" below).
+
+% The last identifier used.
+\newcount\namedoverlays@lastid
+% The identifier of the current frame, or "none" outside of frames and in
+% frames without declarations.
+\gdef\namedoverlays@frameid{none}
+% Declarations waiting for the next frame.
+\gdef\namedoverlays@pending{}
+% Declarations given by the "overlays" option of the frame being started.
+\gdef\namedoverlays@option{}
+
+% The frame option "overlays={...}" (defined at the end of the package)
+% declares overlays for its own frame.  Beamer processes the options of fragile
+% frames twice, both times before the frame starts, so the option only records
+% its value in \namedoverlays@option (instead of queueing it, as \overlays
+% does), and \namedoverlays@startframe queues it.
+
+% \namedoverlays@startframe runs once at the start of every frame, after the
+% frame options have been processed (see the hooks below).  It binds the
+% pending declarations, if any, to the frame.
+%
+% \againframe repeats a frame with the option "relabel=<label>".  To let the
+% repeated frame use the overlays of the original one, the first frame with
+% declarations and a label records its identifier under that label.  A frame
+% without declarations of its own, but with a recorded label, uses the
+% recorded identifier.  Declarations made just before \againframe take
+% precedence.
+\def\namedoverlays@startframe{%
+  \ifx\namedoverlays@option\@empty\else%
+    \ifx\namedoverlays@pending\@empty\else\namedoverlays@warnboth\fi%
+    \expandafter\g@addto@macro\expandafter\namedoverlays@pending
+      \expandafter{\namedoverlays@option,}%
+    \gdef\namedoverlays@option{}%
   \fi%
-  \overlay@end{#1}%
-}
-
-% \overlay@path{path} computes the absolute PGF path corresponding to "path",
-% given the current frame.
-\def\overlay@path#1{/overlays/frame/\the\value{framenumber}/#1}
-
-% \overlay@get{path}{firstorlast} returns the number of the slide corresponding
-% to the overlay specification "path". "firstorlast" must be either ".first" (in
-% which case the first slide is returned) or ".last" (for the last slide).  If
-% "path" this empty, this refers to the entire frame.
-\def\overlay@get#1#2{%
-  \ifx\relax#1\relax%
-    % If the first argument is empty, we are referring to the entire frame.
-    \pgfkeysvalueof{\overlay@path{#2}}%
+  \ifx\namedoverlays@pending\@empty%
+    \gdef\namedoverlays@frameid{none}%
+    \ifx\beamer@againname\@empty\else%
+      \ifcsname namedoverlays@label@\beamer@againname\endcsname%
+        \xdef\namedoverlays@frameid{%
+          \csname namedoverlays@label@\beamer@againname\endcsname}%
+      \fi%
+    \fi%
   \else%
-    % Otherwise, we are referring to a subset of the slides.
-    \pgfkeysvalueof{\overlay@path{#1/#2}}%
+    \global\advance\namedoverlays@lastid by 1\relax%
+    \xdef\namedoverlays@frameid{\the\namedoverlays@lastid}%
+    \expandafter\namedoverlays@declare\expandafter{\namedoverlays@pending}%
+    \gdef\namedoverlays@pending{}%
+    \ifx\beamer@againname\@empty\else%
+      \ifcsname namedoverlays@label@\beamer@againname\endcsname\else%
+        \expandafter\xdef
+          \csname namedoverlays@label@\beamer@againname\endcsname{%
+          \namedoverlays@frameid}%
+      \fi%
+    \fi%
   \fi%
 }
 
+% Every frame, including hidden frames, frames excluded by \includeonlyframes,
+% and the second pass of fragile frames (but not their first pass, which only
+% writes the body to a file), is typeset by exactly one call to
+% \beamer@doseveralframes, to \beamer@autobreakframe for [allowframebreaks], or
+% to one of the commands for [containsverbatim] below.  These are Beamer
+% internals; the regression tests check that this still holds.
+\AddToHook{cmd/beamer@doseveralframes/before}{\namedoverlays@startframe}
+\AddToHook{cmd/beamer@doseveralframes/after}{\gdef\namedoverlays@frameid{none}}
+\AddToHook{cmd/beamer@autobreakframe/before}{\namedoverlays@startframe}
+% Frames with [containsverbatim] go through \beamer@dosingleframe instead, or
+% \beamer@donoframe if they have a single slide.  All frames end with
+% \beamer@reseteecodes.  (In article mode, \beamer@dosingleframe is a
+% different command, which calls \beamer@article@startframe below.)
+\@ifclassloaded{beamer}{%
+  \AddToHook{cmd/beamer@dosingleframe/before}{\namedoverlays@startframe}%
+  \AddToHook{cmd/beamer@donoframe/before}{\namedoverlays@startframe}%
+  \AddToHook{cmd/beamer@reseteecodes/after}{\gdef\namedoverlays@frameid{none}}%
+}{}
+% In article mode (beamerarticle), every frame goes through
+% \beamer@article@startframe instead, and ends with \beamer@endframe.  Frame
+% labels are not processed in this mode (and \againframe does nothing), so we
+% ignore them.
+%
+% Frame options are ignored in article mode, so a frame declared with the
+% "overlays" option has no declarations there.  Since overlay specifications
+% have no effect in article mode either, a frame without declarations gets
+% the identifier "quiet", for which \namedoverlays@lookup returns 0 without an
+% error (see "Lookup" below).
+\AddToHook{cmd/beamer@article@startframe/before}{%
+  {\let\beamer@againname\@empty\namedoverlays@startframe}%
+  \def\@tempa{none}%
+  \ifx\namedoverlays@frameid\@tempa\gdef\namedoverlays@frameid{quiet}\fi}
+\AddToHook{cmd/beamer@endframe/after}{\gdef\namedoverlays@frameid{none}}
 
-% User facing commands
-
-% \olto{o1}{o2} expands to the range of slides from the beginning of o1 to the
-% end of o2.  Either one can be empty, in which case they refer to the entire
-% set of slides.  The short form \ol{o} stands for \olto{o}{o}
-\def\olto#1#2{{\overlay@get{#1}{.first}}-{\overlay@get{#2}{.last}}}
-\def\ol#1{\olto{#1}{#1}}
-
-% \overlays{overlays} sets up all overlays declared in "overlays".  It should be
-% called just before the frame to which it applies.
-\newcommand{\overlays}[1]{%
-  % Since this should be called outside of the corresponding frame, we need to
-  % shift the frame counter by one.
-  \edef\overlay@nextframe{\the\numexpr\value{framenumber}+1\relax}%
-  \pgfkeys{%
-    /overlays/frame/.unknown/.code={%
-      \edef\overlay@name{\pgfkeyscurrentpath/\pgfkeyscurrentname}%
-      \overlay@node{\overlay@name}{##1}%
-    },%
-    /overlays/frame/.cd,%
-    \overlay@nextframe={#1},%
-  }%
+% Warn about declarations that were never used.
+\AtEndDocument{%
+  \ifx\namedoverlays@pending\@empty\else%
+    \PackageWarningNoLine{namedoverlays}{%
+      Overlays declared after the last frame were never used}%
+  \fi%
 }
+
+\ExplSyntaxOn
+
+% Messages
+% --------
+
+\msg_new:nnnn { namedoverlays } { unknown-overlay }
+  { Unknown~overlay~`#1'. }
+  {
+    No~overlay~named~`#1'~was~declared~for~this~frame.~
+    It~will~not~be~shown~on~any~slide.
+  }
+\msg_new:nnnn { namedoverlays } { no-overlays }
+  { No~overlays~declared~for~this~frame. }
+  {
+    Use~\__namedoverlays_name:n { overlays }~just~before~the~frame~
+    to~declare~overlays.~
+    The~empty~overlay~will~not~be~shown~on~any~slide.
+  }
+\msg_new:nnnn { namedoverlays } { duplicate }
+  { Overlay~`#1'~declared~more~than~once. }
+  { The~repeated~declaration~is~ignored. }
+\msg_new:nnnn { namedoverlays } { slash }
+  { Overlay~name~`#1'~contains~a~slash. }
+  {
+    Slashes~separate~the~parts~of~a~path,~as~in~
+    \__namedoverlays_name:n { ol }{a/b}.~
+    To~declare~a~child~"b"~of~"a",~write~a={b}.~
+    This~declaration~is~ignored.
+  }
+\msg_new:nnnn { namedoverlays } { no-children }
+  { Overlay~`#1'~has~an~empty~list~of~children. }
+  {
+    To~declare~an~overlay~that~takes~a~single~slide,~write~its~name~
+    without~`='.~It~is~treated~as~a~single~slide.
+  }
+\msg_new:nnnn { namedoverlays } { empty-declaration }
+  { \__namedoverlays_name:n { overlays }~declares~no~overlays. }
+  { The~frame~is~treated~as~having~a~single~slide. }
+% Using both \overlays and the frame option for one frame is allowed (the
+% steps of \overlays come first), but is probably a mistake, for example an
+% \overlays left over from an earlier version of the frame.
+\msg_new:nnn { namedoverlays } { both }
+  {
+    Overlays~declared~both~with~\__namedoverlays_name:n { overlays }~and~
+    with~the~frame~option~`\g__namedoverlays_frameoption_str'.~The~steps~
+    of~\__namedoverlays_name:n { overlays }~come~first.
+  }
+\cs_new_protected:Npn \namedoverlays@warnboth
+  { \msg_warning:nn { namedoverlays } { both } }
+
+% Declarations
+% ------------
+%
+% The overlay with relative path <path> (e.g. "first/first sub") of the frame
+% with identifier <id> has its first and last slides stored in the macros
+% "namedoverlays@@<id>/<path>/.first" and
+% "namedoverlays@@<id>/<path>/.last".  The whole frame has the empty path, and
+% is stored in "namedoverlays@@<id>/.first" and
+% "namedoverlays@@<id>/.last".  <id> is always \namedoverlays@frameid.
+
+% The number of slides covered so far while declaring the overlays of a frame.
+\int_new:N \g__namedoverlays_slide_int
+
+% \__namedoverlays_key:nn {path} {field} expands to the name of the macro
+% storing "field" for "path".
+\cs_new:Npn \__namedoverlays_key:nn #1#2
+  { namedoverlays@@ \namedoverlays@frameid / \tl_if_blank:nF {#1} { #1 / } #2 }
+% \__namedoverlays_join:nn {path} {name} expands to the path of child "name" of
+% "path".
+\cs_new:Npn \__namedoverlays_join:nn #1#2
+  { \tl_if_blank:nTF {#1} {#2} { #1 / #2 } }
+% The number of errors reported while declaring overlays, and its value when
+% the declaration of the current compound overlay started.
+\int_new:N \g__namedoverlays_errors_int
+\int_new:N \l__namedoverlays_errors_int
+% \__namedoverlays_error:nn {message} {path} reports an error about
+% "path".  Paths are built from nested \__namedoverlays_join:nn calls, so they
+% must be expanded.
+\cs_generate_variant:Nn \msg_error:nnn { nne }
+\cs_new_protected:Npn \__namedoverlays_error:nn #1#2
+  {
+    \int_gincr:N \g__namedoverlays_errors_int
+    \msg_error:nne { namedoverlays } {#1} {#2}
+  }
+% \__namedoverlays_store:nnn {path} {field} {value}
+\cs_new_protected:Npn \__namedoverlays_store:nnn #1#2#3
+  { \exp_args:Nc \xdef { \__namedoverlays_key:nn {#1} {#2} } {#3} }
+
+% \namedoverlays@declare{declarations} processes "declarations" for the frame
+% \namedoverlays@frameid.
+\cs_new_protected:Npn \namedoverlays@declare #1
+  {
+    \int_gzero:N \g__namedoverlays_slide_int
+    \__namedoverlays_node:nn { } {#1}
+  }
+
+% \__namedoverlays_node:nn {path} {children} declares the compound overlay
+% "path" and its children.  A compound overlay does not correspond to any slide
+% of its own; it covers the slides of its children.
+\cs_new_protected:Npn \__namedoverlays_node:nn #1#2
+  {
+    % All assignments below are global, except for
+    % \l__namedoverlays_errors_int, which must be restored for the parent.
+    \group_begin:
+    \int_set_eq:NN \l__namedoverlays_errors_int \g__namedoverlays_errors_int
+    \__namedoverlays_store:nnn {#1} { .first }
+      { \int_eval:n { \g__namedoverlays_slide_int + 1 } }
+    % \keyval_parse:nnn trims spaces around names and values, removes one level
+    % of braces around values, and skips empty entries.  Unlike pgfkeys, it
+    % does not interpret slashes, so we can report them.
+    \keyval_parse:nnn
+      { \__namedoverlays_leaf:nn {#1} }
+      { \__namedoverlays_compound:nnn {#1} }
+      {#2}
+    % A compound overlay without slides ("c={}", or "\overlays{}") would expand
+    % to a backwards range.  Report it, and give it one slide instead.  If an
+    % error was already reported for one of its children (e.g. its only child
+    % had a slash in its name), the missing slides are a consequence of it, so
+    % we stay silent.
+    \int_compare:nNnT
+      { \g__namedoverlays_slide_int }
+      < { \use:c { \__namedoverlays_key:nn {#1} { .first } } }
+      {
+        \int_compare:nNnT
+          { \g__namedoverlays_errors_int } = { \l__namedoverlays_errors_int }
+          {
+            \tl_if_blank:nTF {#1}
+              { \__namedoverlays_error:nn { empty-declaration } { } }
+              { \__namedoverlays_error:nn { no-children } {#1} }
+          }
+        \int_gincr:N \g__namedoverlays_slide_int
+      }
+    \__namedoverlays_store:nnn {#1} { .last }
+      { \int_use:N \g__namedoverlays_slide_int }
+    \group_end:
+  }
+
+% \__namedoverlays_leaf:nn {path} {name} declares the child "name" of "path",
+% which takes a single slide.
+\cs_new_protected:Npn \__namedoverlays_leaf:nn #1#2
+  {
+    \__namedoverlays_check_name:nnT {#1} {#2}
+      {
+        \int_gincr:N \g__namedoverlays_slide_int
+        \__namedoverlays_store:nnn
+          { \__namedoverlays_join:nn {#1} {#2} } { .first }
+          { \int_use:N \g__namedoverlays_slide_int }
+        \__namedoverlays_store:nnn
+          { \__namedoverlays_join:nn {#1} {#2} } { .last }
+          { \int_use:N \g__namedoverlays_slide_int }
+      }
+  }
+
+% \__namedoverlays_compound:nnn {path} {name} {children} declares the child
+% "name" of "path", with the given children.
+\cs_new_protected:Npn \__namedoverlays_compound:nnn #1#2#3
+  {
+    \__namedoverlays_check_name:nnT {#1} {#2}
+      { \__namedoverlays_node:nn { \__namedoverlays_join:nn {#1} {#2} } {#3} }
+  }
+
+% \__namedoverlays_check_name:nnT {path} {name} {code} runs "code" if "name" is
+% a valid new child of "path".  Otherwise, it reports an error.  Since every
+% frame gets a fresh identifier, a child that already has a first slide was
+% declared earlier for the same frame.
+\cs_new_protected:Npn \__namedoverlays_check_name:nnT #1#2#3
+  {
+    \tl_if_in:nnTF {#2} { / }
+      {
+        \__namedoverlays_error:nn { slash }
+          { \__namedoverlays_join:nn {#1} {#2} }
+      }
+      {
+        \cs_if_exist:cTF
+          {
+            \__namedoverlays_key:nn
+              { \__namedoverlays_join:nn {#1} {#2} } { .first }
+          }
+          {
+            \__namedoverlays_error:nn { duplicate }
+              { \__namedoverlays_join:nn {#1} {#2} }
+          }
+          {#3}
+      }
+  }
+
+% Lookup
+% ------
+%
+% Everything here must be expandable, because it is used inside overlay
+% specifications, which Beamer expands in expansion-only contexts.
+
+% \__namedoverlays_normalize:n {path} expands to "path" with the spaces around
+% each of its components removed, so that "\ol{ a / b }" means "\ol{a/b}", in
+% the same way as in declarations.
+\cs_new:Npn \__namedoverlays_normalize:n #1
+  {
+    \__namedoverlays_normalize_first:w
+      #1 / \q_recursion_tail / \q_recursion_stop
+  }
+\cs_new:Npn \__namedoverlays_normalize_first:w #1 /
+  {
+    \quark_if_recursion_tail_stop:n {#1}
+    \tl_trim_spaces_apply:nN {#1} \use:n
+    \__namedoverlays_normalize_next:w
+  }
+\cs_new:Npn \__namedoverlays_normalize_next:w #1 /
+  {
+    \quark_if_recursion_tail_stop:n {#1}
+    / \tl_trim_spaces_apply:nN {#1} \use:n
+    \__namedoverlays_normalize_next:w
+  }
+
+% \namedoverlays@unknown{path} raises an error for an unknown overlay "path".
+\cs_generate_variant:Nn \msg_expandable_error:nnn { nne }
+\cs_new:Npn \namedoverlays@unknown #1
+  {
+    \tl_if_blank:nTF {#1}
+      { \msg_expandable_error:nn { namedoverlays } { no-overlays } }
+      {
+        \msg_expandable_error:nne { namedoverlays } { unknown-overlay }
+          { \__namedoverlays_normalize:n {#1} }
+      }
+  }
+
+% \namedoverlays@get{path}{firstorlast} returns the number of the slide
+% corresponding to the overlay specification "path". "firstorlast" must be
+% either ".first" (in which case the first slide is returned) or ".last" (for
+% the last slide).  If "path" is blank, this refers to the entire frame.
+%
+% If "path" is unknown, we raise an error and return 0.  Beamer never shows
+% anything on slide 0, and 0 does not make the frame longer.  (Returning an
+% undefined value instead makes Beamer produce slides forever.)
+\cs_new:Npn \namedoverlays@get #1#2
+  {
+    \tl_if_blank:nTF {#1}
+      {
+        \namedoverlays@lookup
+          { namedoverlays@@ \namedoverlays@frameid / #2 } { }
+      }
+      {
+        \namedoverlays@lookup
+          {
+            namedoverlays@@ \namedoverlays@frameid /
+            \__namedoverlays_normalize:n {#1} / #2
+          }
+          {#1}
+      }
+  }
+% \namedoverlays@lookup{csname}{path} expands to the value stored in \csname,
+% or reports that "path" is unknown and returns 0 (silently, in frames without
+% declarations in article mode).
+\cs_new:Npn \namedoverlays@lookup #1#2
+  {
+    \cs_if_exist:cTF {#1}
+      { \use:c {#1} }
+      {
+        \str_if_eq:eeF { \namedoverlays@frameid } { quiet }
+          { \namedoverlays@unknown {#2} }
+        0
+      }
+  }
+
+% \__namedoverlays_range:nn{first}{last} is the specification used by \ol and
+% \olto. The plain range "{first}-{last}" would be enough on its own, but a
+% dash written next to it, as in "\ol{x}-" or "-\ol{y}", would then produce
+% specifications such as "{1}-{2}-" that make Beamer produce slides forever.
+% Instead, we add the redundant endpoints on either side:
+%
+%   {last},{first}-{last},{first}
+%
+% On its own, this is the same set of slides as "{first}-{last}".  With a dash
+% after it, the last item becomes "{first}-", so "\ol{x}-" means "from the
+% start of x on"; with a dash before it, the first item becomes "-{last}", so
+% "-\ol{y}" means "until the end of y".  Together, "\ol{x}-\ol{y}" means the
+% same as "\olto{x}{y}".  This needs no change to Beamer: its own parser does
+% the work.
+%
+% A reversed range (first > last, for example "\olto{c}{a}" or when "last" is
+% an unknown overlay, which counts as 0) contains no slides, as Beamer would
+% read "{first}-{last}".  Its endpoints must not be added on their own then,
+% so we use slide 0 (never shown) instead.
+\cs_new:Npn \__namedoverlays_range:nn #1#2
+  {
+    \int_compare:nNnTF {#1} > {#2}
+      { {0},{#1}-{#2},{0} }
+      { {#2},{#1}-{#2},{#1} }
+  }
+\cs_generate_variant:Nn \__namedoverlays_range:nn { ee }
+
+\ExplSyntaxOff
+
+
+% User-facing commands
+% --------------------
+
+\ExplSyntaxOn
+
+% \__namedoverlays_olto:nn{o1}{o2} expands to the range of slides from the
+% beginning of o1 to the end of o2 (in the form described for
+% \__namedoverlays_range:nn above). Either one can be empty, in which case they
+% refer to the entire set of slides.  \__namedoverlays_ol:n{o} stands for
+% \__namedoverlays_olto:nn{o}{o}.  These are \olto and \ol.
+\cs_new:Npn \__namedoverlays_olto:nn #1#2
+  {
+    \__namedoverlays_range:ee
+      { \namedoverlays@get {#1} { .first } }
+      { \namedoverlays@get {#2} { .last } }
+  }
+\cs_new:Npn \__namedoverlays_ol:n #1 { \__namedoverlays_olto:nn {#1} {#1} }
+
+% \__namedoverlays_overlays:n{overlays} (that is, \overlays) declares the
+% overlays in "overlays" for the next frame.  It must be used outside of
+% frames, before the frame to which it applies.  Several calls before the same
+% frame add to the same declaration.
+\cs_new_protected:Npn \__namedoverlays_overlays:n #1
+  {
+    \legacy_if:nTF { beamer@inframe }
+      {
+        \msg_error:nne { namedoverlays } { in-frame }
+          { \__namedoverlays_name:n { overlays } }
+      }
+      { \tl_gput_right:Nn \namedoverlays@pending { #1 , } }
+  }
+
+\msg_new:nnnn { namedoverlays } { in-frame }
+  { #1~cannot~be~used~inside~a~frame. }
+  { Move~it~just~before~the~frame~to~which~it~applies. }
+\msg_new:nnnn { namedoverlays } { command-exists }
+  { Command~#1~already~defined. }
+  {
+    Another~package~(or~your~document)~already~defines~#1,~so~
+    namedoverlays~does~not~define~it.~To~use~another~name,~load~the~
+    package~with~the~option~#2=<name>,~for~example~
+    \iow_char:N\\usepackage[#2=my#2]{namedoverlays}~to~define~
+    \iow_char:N\\my#2.~With~#2=~(no~value),~the~command~is~not~defined.
+  }
+\msg_new:nnnn { namedoverlays } { command-redefined }
+  { Command~#1~redefined~after~namedoverlays~was~loaded. }
+  {
+    A~package~loaded~after~namedoverlays~redefines~#1,~so~it~no~longer~
+    works~as~described~in~the~namedoverlays~documentation.~To~use~another~
+    name,~load~namedoverlays~with~the~option~#2=<name>,~for~example~
+    \iow_char:N\\usepackage[#2=my#2]{namedoverlays}~to~define~
+    \iow_char:N\\my#2.
+  }
+\msg_new:nnnn { namedoverlays } { frameoption-exists }
+  { Frame~option~`#1'~already~defined. }
+  {
+    Another~package~already~defines~the~frame~option~`#1',~so~
+    namedoverlays~does~not~define~it.~To~use~another~name,~load~the~
+    package~with~the~option~frameoption=<name>.
+  }
+
+% \__namedoverlays_define:nN{key}<function> defines the command named by the
+% option "key" as <function>, unless the name is empty or already taken.  The
+% commands that were defined are recorded in \g__namedoverlays_defined_clist,
+% so that we can check at the beginning of the document that no package loaded
+% later redefined them.
+\clist_new:N \g__namedoverlays_defined_clist
+\cs_new_protected:Npn \__namedoverlays_define:nN #1#2
+  {
+    \tl_if_empty:cF { g__namedoverlays_#1_cs_tl }
+      {
+        \exp_last_unbraced:Nv \__namedoverlays_define_aux:NnN
+          { g__namedoverlays_#1_cs_tl } {#1} #2
+      }
+  }
+\cs_new_protected:Npn \__namedoverlays_define_aux:NnN #1#2#3
+  {
+    \cs_if_exist:NTF #1
+      {
+        \msg_error:nnee { namedoverlays } { command-exists }
+          { \token_to_str:N #1 } {#2}
+      }
+      {
+        \cs_gset_eq:NN #1 #3
+        \clist_gput_right:Nn \g__namedoverlays_defined_clist { {#2} {#3} }
+      }
+  }
+\__namedoverlays_define:nN { ol } \__namedoverlays_ol:n
+\__namedoverlays_define:nN { olto } \__namedoverlays_olto:nn
+\__namedoverlays_define:nN { overlays } \__namedoverlays_overlays:n
+
+\AtBeginDocument
+  {
+    \clist_map_inline:Nn \g__namedoverlays_defined_clist
+      { \__namedoverlays_check_defined:nN #1 }
+  }
+\cs_new_protected:Npn \__namedoverlays_check_defined:nN #1#2
+  {
+    \exp_last_unbraced:Nv \__namedoverlays_check_defined_aux:NnN
+      { g__namedoverlays_#1_cs_tl } {#1} #2
+  }
+\cs_new_protected:Npn \__namedoverlays_check_defined_aux:NnN #1#2#3
+  {
+    \token_if_eq_meaning:NNF #1 #3
+      {
+        \msg_error:nnee { namedoverlays } { command-redefined }
+          { \token_to_str:N #1 } {#2}
+      }
+  }
+
+% The frame option (see "How declarations are associated with frames").
+\str_if_empty:NF \g__namedoverlays_frameoption_str
+  {
+    \cs_if_exist:cTF { KV@beamerframe@ \g__namedoverlays_frameoption_str }
+      {
+        \msg_error:nnV { namedoverlays } { frameoption-exists }
+          \g__namedoverlays_frameoption_str
+      }
+      {
+        \exp_args:NnV \define@key
+          { beamerframe } \g__namedoverlays_frameoption_str
+          { \gdef \namedoverlays@option {#1} }
+      }
+  }
+
+\ExplSyntaxOff

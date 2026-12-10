@@ -1,0 +1,71 @@
+% Basic functionality: flat and nested declarations, \ol, \olto, the empty
+% path (whole frame) and disjunctions of named specifications.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+\BEGINTEST{flat list}
+  \overlays{one, two, three}
+  \begin{frame}\SLIDE
+    \SPEC{one}\SPEC{two}\SPEC{three}\SPEC{}
+    \TRACE{one}{\ol{one}}
+    \TRACE{two}{\ol{two}}
+    \TRACE{three}{\ol{three}}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{nested (README example)}
+  \overlays{
+    first={
+      first sub,
+      other sub,
+    },
+    other={
+      first sub,
+      other sub,
+    },
+  }
+  \begin{frame}\SLIDE
+    \SPEC{first}\SPEC{first/first sub}\SPEC{first/other sub}
+    \SPEC{other}\SPEC{other/first sub}\SPEC{other/other sub}\SPEC{}
+    \SPECTO{first}{other/first sub}
+    \SPECTO{first/other sub}{}
+    \SPECTO{}{first}
+    \TRACE{first -> other/first sub}{\olto{first}{other/first sub}}
+    \TRACE{first}{\ol{first}}
+    \TRACE{other}{\ol{other}}
+    \TRACE{first/other sub -> end}{\olto{first/other sub}{}}
+    \TRACE{first/first sub or other/other sub}%
+      {\ol{first/first sub},\ol{other/other sub}}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{three levels of nesting}
+  \overlays{a={b={c, d}, e}, f}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/b}\SPEC{a/b/c}\SPEC{a/b/d}\SPEC{a/e}\SPEC{f}
+    \TRACE{a/b}{\ol{a/b}}
+    \TRACE{f}{\ol{f}}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{child given without braces}
+  \overlays{a=b, c}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/b}\SPEC{c}
+  \end{frame}
+\ENDTEST
+
+% Regression test: the test for leaves used to compare the first two tokens
+% of the children list, so these were mistaken for leaves.
+\BEGINTEST{children starting with a repeated character}
+  \overlays{a={xx}, b={ee, ff}, c={xy}}
+  \begin{frame}\SLIDE
+    \SPEC{a}\SPEC{a/xx}\SPEC{b}\SPEC{b/ee}\SPEC{b/ff}\SPEC{c}\SPEC{c/xy}
+  \end{frame}
+\ENDTEST
+
+\END

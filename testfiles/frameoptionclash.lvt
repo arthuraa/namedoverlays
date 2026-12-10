@@ -1,0 +1,17 @@
+% The frame option is not defined if another package already defines it.
+\input{regression-test}
+\documentclass{beamer}
+\START
+\makeatletter
+\define@key{beamerframe}{overlays}{\TYPE{other overlays option: #1}}
+\makeatother
+\usepackage{namedoverlays}
+\input{nolpreamble}
+\begin{document}
+
+\BEGINTEST{other package's option is kept}
+  \begin{frame}[overlays={a}]
+  \end{frame}
+\ENDTEST
+
+\END

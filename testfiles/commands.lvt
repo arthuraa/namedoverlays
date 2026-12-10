@@ -1,0 +1,45 @@
+% \ol and \olto can be used with the usual overlay-aware Beamer commands.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\usepackage{tikz}
+\input{nolhelpers}
+\begin{document}
+\START
+
+\BEGINTEST{overlay-aware commands}
+  \overlays{p, q, r}
+  \begin{frame}\SLIDE
+    \only<\ol{q}>{\TYPE{  only q}}%
+    \alt<\ol{q}>{\TYPE{  alt q: yes}}{\TYPE{  alt q: no}}%
+    \temporal<\ol{q}>{\TYPE{  temporal: before}}{\TYPE{  temporal: on}}%
+      {\TYPE{  temporal: after}}%
+    \onslide<\ol{q}>{\TYPE{  onslide q (always typeset)}}%
+    \begin{altenv}<\ol{p}>{\TYPE{  altenv p}}{}{}{}\end{altenv}%
+    \only<\olto{q}{}>{\TYPE{  only q ->}}%
+    \only<\ol{p},\ol{r}>{\TYPE{  only p or r}}%
+    \only<\ol{q}|handout:0>{\TYPE{  only q, mode spec}}%
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{itemize}
+  \overlays{p, q}
+  \begin{frame}\SLIDE
+    \begin{itemize}
+    \item<\ol{p}> \TRACE{item p (via only)}{\ol{p}}
+    \item<\ol{q}> \TRACE{item q (via only)}{\ol{q}}
+    \end{itemize}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{tikz}
+  \overlays{p, q}
+  \begin{frame}\SLIDE
+    \begin{tikzpicture}
+      \node<\ol{q}> {\TYPE{  tikz node q}};
+    \end{tikzpicture}
+    \only<\ol{p}>{}%
+  \end{frame}
+\ENDTEST
+
+\END

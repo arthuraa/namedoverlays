@@ -1,0 +1,56 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: overlay-aware commands
+============================================================
+--- frame 1, slide 1
+ alt q: no
+ temporal: before
+ onslide q (always typeset)
+ altenv p
+ only p or r
+[1
+]
+--- frame 1, slide 2
+ only q
+ alt q: yes
+ temporal: on
+ onslide q (always typeset)
+ only q ->
+ only q, mode spec
+[2
+]
+--- frame 1, slide 3
+ alt q: no
+ temporal: after
+ onslide q (always typeset)
+ only q ->
+ only p or r
+[3
+]
+============================================================
+============================================================
+TEST 2: itemize
+============================================================
+--- frame 2, slide 1
+LaTeX Font Info:    Trying to load font information for U+msa on input line ....
+LaTeX Font Info:    Trying to load font information for U+msb on input line ....
+ on: item p (via only)
+[4
+]
+--- frame 2, slide 2
+ on: item q (via only)
+[5
+]
+============================================================
+============================================================
+TEST 3: tikz
+============================================================
+--- frame 3, slide 1
+[6
+]
+--- frame 3, slide 2
+ tikz node q
+[7
+]
+============================================================

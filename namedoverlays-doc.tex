@@ -1,0 +1,546 @@
+% Documentation of the namedoverlays package.
+%
+% Copyright (C) 2025-2026 Arthur Azevedo de Amorim
+%
+% This work may be distributed and/or modified under the conditions of the
+% LaTeX Project Public License, either version 1.3c of this license or (at
+% your option) any later version.  The latest version of this license is in
+%   https://www.latex-project.org/lppl.txt
+%
+% Build with `l3build doc`, which first typesets namedoverlays-example.tex
+% (the slides shown in this document).
+\documentclass{ltxdoc}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+% ltxdoc loads hyperref (through hypdoc) at the beginning of the document.
+\AtBeginDocument{%
+  \hypersetup{
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={The namedoverlays package},
+    pdfauthor={Arthur Azevedo de Amorim},
+  }%
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!30},
+  xleftmargin=1em,
+  xrightmargin=1em,
+  aboveskip=\medskipamount,
+  belowskip=\medskipamount,
+  % Excerpts of namedoverlays-example.tex are delimited by lines
+  % "% <name>" and "% </name>".
+  rangeprefix=\%\ <,
+  rangesuffix=>,
+  includerangemarker=false,
+}
+\lstnewenvironment{codeblock}{}{}
+
+% \slide{n}{caption} shows page n of the example presentation with a caption.
+\newcommand\slide[2]{%
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \fbox{\includegraphics[page=#1,width=\dimexpr\linewidth-2\fboxsep-2\fboxrule]
+      {namedoverlays-example.pdf}}\\[0.5ex]
+    \small #2
+  \end{minipage}}
+
+\newcommand\pkg[1]{\textsf{#1}}
+\newcommand\opt[1]{\texttt{#1}}
+
+\newsavebox\warningbox
+\newenvironment{warning}
+  {\par\medskip\noindent
+   \begin{lrbox}{\warningbox}%
+   \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}%
+   \textbf{Warning.}\ }
+  {\end{minipage}\end{lrbox}%
+   \fcolorbox{red!60!black}{red!4}{\usebox\warningbox}\par\medskip}
+
+\title{The \pkg{namedoverlays} package\\[0.5ex]
+  \large Named overlay specifications for Beamer}
+\author{Arthur Azevedo de Amorim}
+\date{Version 1.0, 2026/12/09}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  Beamer overlay specifications refer to slides by number:
+  \verb|\item<2->|, \verb|\only<3>|, and so on.  Inserting a step in the
+  middle of a frame means renumbering every specification after it.  The
+  \pkg{namedoverlays} package lets you give the steps of a frame names, and
+  refer to them by name instead.  Steps can be grouped hierarchically, and
+  numbers are computed from the declaration.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+The following frame has four slides.  Each step of the presentation has a
+name, declared with \cs{overlays} just before the frame.  Inside the frame,
+\cs{ol}\marg{name} stands for the slides of the step called \meta{name}, and
+\cs{olto}\marg{from}\marg{to} for the slides from the beginning of
+\meta{from} to the end of \meta{to}.  An empty name stands for the whole
+frame, so \verb|\olto{conclusion}{}| means ``from \texttt{conclusion} on''.
+
+\lstinputlisting[language={[LaTeX]TeX}, linerange=basic-/basic]
+  {namedoverlays-example.tex}
+
+\noindent
+The result:
+
+\medskip
+\noindent
+\slide{1}{Slide 1: \texttt{intro}}\hfill
+\slide{2}{Slide 2: \texttt{proof/base case}}\\[1ex]
+\slide{3}{Slide 3: \texttt{proof/inductive step}}\hfill
+\slide{4}{Slide 4: \texttt{conclusion}}
+
+\medskip
+To add a step, say a remark between the base case and the inductive step,
+add it to the declaration:
+\begin{codeblock}
+  proof={base case, remark, inductive step},
+\end{codeblock}
+and refer to it as \verb|\ol{proof/remark}|.  Every other specification is
+updated automatically.
+
+\section{Requirements and loading}
+
+Load the package in the preamble of a Beamer presentation:
+\begin{codeblock}
+\usepackage{namedoverlays}
+\end{codeblock}
+It requires the Beamer class (it also works in article mode with
+\pkg{beamerarticle}; see section~\ref{sec:frames}) and a \LaTeX\ kernel
+dated 2022/06/01 or later.
+
+\subsection{Choosing the names of the commands}
+\label{sec:names}
+
+The package defines the commands \cs{overlays}, \cs{ol} and \cs{olto}, and
+the frame option \texttt{overlays}.  Other packages use some of these names:
+\cs{ol} is an overline in \pkg{statex} and \pkg{statex2} and a keyword in
+\pkg{cryptocode}, and \cs{overlays} is defined by \pkg{beamerprosper} and
+\pkg{texpower}.  The package never overwrites an existing command.  If a
+name is already taken when the package is loaded, it reports an error such
+as
+\begin{codeblock}
+! Package namedoverlays Error: Command \ol already defined.
+\end{codeblock}
+and leaves the other definition in place.  If a package loaded later
+redefines one of the commands, an error is reported at
+\verb|\begin{document}|.
+
+The following package options choose other names.  Give the name of the
+command \emph{without} a backslash (\LaTeX\ expands package options, so a
+command that is not defined yet cannot appear in them).  An empty value
+leaves the command undefined.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  Option & Default \\
+  \midrule
+  \texttt{overlays=}\meta{name} & \cs{overlays} \\
+  \texttt{ol=}\meta{name}       & \cs{ol} \\
+  \texttt{olto=}\meta{name}     & \cs{olto} \\
+  \texttt{frameoption=}\meta{name} & frame option \texttt{overlays} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+For example,
+\begin{codeblock}
+\usepackage[ol=step, olto=steps, overlays=declare]{namedoverlays}
+\end{codeblock}
+defines \cs{step}, \cs{steps} and \cs{declare} instead of \cs{ol},
+\cs{olto} and \cs{overlays}.  The rest of this documentation uses the
+default names.  Messages from the package use the names you chose.
+
+\section{Declaring overlays}
+\label{sec:declaring}
+
+\DescribeMacro{\overlays}
+The command \cs{overlays}\marg{declarations} declares the named steps of
+the \emph{next} frame.  The \meta{declarations} are a comma-separated list
+of entries, each of which is either
+\begin{itemize}
+\item a name, which declares a step taking exactly one slide; or
+\item \meta{name}\texttt{=\{}\meta{declarations}\texttt{\}}, which declares
+  a group of steps.  A group does not have slides of its own: it covers the
+  slides of the steps it contains, which can themselves be groups.
+\end{itemize}
+Slides are numbered from~1 in the order in which the single steps appear.
+For example,
+\begin{codeblock}
+\overlays{
+  first={first sub, other sub},
+  other={first sub, other sub},
+}
+\end{codeblock}
+declares the following steps:
+
+\medskip
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  Path & Slides \\
+  \midrule
+  \texttt{first}           & 1--2 \\
+  \texttt{first/first sub} & 1 \\
+  \texttt{first/other sub} & 2 \\
+  \texttt{other}           & 3--4 \\
+  \texttt{other/first sub} & 3 \\
+  \texttt{other/other sub} & 4 \\
+  \textit{(empty path)}    & 1--4 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Names}
+
+\begin{itemize}
+\item Spaces around names are ignored, so \verb*|first sub| and
+  \verb*| first sub | are the same name.  Spaces inside a name matter
+  (\TeX\ turns several consecutive spaces into one).
+\item Names may contain letters, digits, spaces and most punctuation.  They
+  may not contain a slash (\texttt{/}), which separates the parts of a
+  path, nor commas or equals signs, which have a meaning in declarations.
+\item The same name can be used in different groups (\texttt{first/first
+  sub} and \texttt{other/first sub} above) and in different frames.
+  Within one group, each name can be declared only once.
+\item Names are expanded when they are used, so a macro whose expansion is
+  plain text works (consistently in declarations and references).  Avoid
+  formatting commands such as \cs{textbf} in names.
+\end{itemize}
+
+\subsection{Where to put \cs{overlays}}
+
+\begin{itemize}
+\item \cs{overlays} applies to the next frame that Beamer processes,
+  whatever happens to the frame number (see section~\ref{sec:frames}).
+  Put it just before the frame.  Frames without a preceding \cs{overlays}
+  have no named steps.
+\item Several \cs{overlays} before the same frame add up, as if their
+  arguments had been written in a single declaration.
+\item \cs{overlays} cannot be used inside a frame; this is an error.
+\item If \cs{overlays} is not followed by any frame, a warning is issued at
+  the end of the document.
+\item Declarations are processed when the frame starts.  Consequently,
+  errors in a declaration (section~\ref{sec:errors}) point to the start of
+  the frame rather than to the \cs{overlays} line.
+\end{itemize}
+
+\subsection{The \texttt{overlays} frame option}
+
+Instead of \cs{overlays}, the declarations can be given as a frame option:
+\begin{codeblock}
+\begin{frame}[overlays={intro, proof={base case, inductive step}}]
+  ...
+\end{frame}
+\end{codeblock}
+This works with every kind of frame, including \texttt{fragile} frames and
+the \cs{frame} command: \verb|\frame[overlays={a, b}]{...}|.  Use
+either the option or \cs{overlays} for a given frame.  If both are used, the
+steps of \cs{overlays} come first, followed by those of the option, and a
+warning is issued, since this is probably a mistake.
+
+\begin{warning}
+  In article mode (\pkg{beamerarticle}), Beamer ignores frame options, so
+  the \texttt{overlays} option has no effect there.  References in frames
+  without declarations then stand for slide~0 without reporting an error.
+  This does no harm, because article mode shows the content of every
+  overlay anyway, but typos in those frames are only reported in
+  presentation mode.  Use \cs{overlays} if you want them checked in both.
+\end{warning}
+
+\section{Referring to overlays}
+\label{sec:referring}
+
+\DescribeMacro{\ol}
+\DescribeMacro{\olto}
+Inside a frame, \cs{ol}\marg{path} expands to the range of slides of the
+step \meta{path}, and \cs{olto}\marg{from}\marg{to} expands to the range
+from the first slide of \meta{from} to the last slide of \meta{to}.  Both
+can be used wherever Beamer expects an overlay specification:
+\cs{item}\verb|<...>|, \cs{only}, \cs{onslide}, \cs{uncover},
+\cs{visible}, \cs{invisible}, \cs{alt}, \cs{temporal}, \cs{alert},
+\cs{action}, the \texttt{onlyenv} and \texttt{altenv} environments,
+Ti\emph{k}Z's \verb|\node<...>|, and so on.
+
+\begin{itemize}
+\item A \meta{path} is a sequence of names separated by slashes, such as
+  \texttt{first/other sub}.  Spaces around each name are ignored, so
+  \verb|\ol{ first / other sub }| works too.
+\item The empty path stands for the whole frame, that is, all the slides of
+  the declaration.  So \verb|\olto{x}{}| means ``from the beginning of
+  \texttt{x} to the end'', and \verb|\olto{}{x}| means ``from the beginning
+  to the end of \texttt{x}''.
+\item A dash next to \cs{ol} or \cs{olto} makes an open range, as with
+  slide numbers.  A dash after \cs{ol}\marg{x} keeps only the first slide
+  of \meta{x}, and a dash before \cs{ol}\marg{y} keeps only the last slide of
+  \meta{y}:
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \verb|<\ol{x}->| & from the beginning of \texttt{x} on \\
+    \verb|<-\ol{y}>| & up to the end of \texttt{y} \\
+    \verb|<\ol{x}-\ol{y}>| & the same as \verb|<\olto{x}{y}>| \\
+    \verb|<\ol{x}-7>|, \verb|<2-\ol{y}>| & mixed with slide numbers \\
+  \end{tabular}
+  \end{center}
+  The same holds for \cs{olto}: \verb|<\olto{x}{y}->| means
+  \verb|<\ol{x}->|.
+\item Specifications can be combined with commas, as in any Beamer overlay
+  specification: \verb|\only<\ol{a},\ol{c}>|.  Mode specifications work as
+  usual: \verb!\only<\ol{a}|handout:0>!.
+\item \cs{ol} and \cs{olto} are expandable.
+\end{itemize}
+
+This works through expansion alone.  \cs{ol}\marg{x} expands to
+\begin{center}
+\verb|{|\meta{last}\verb|},{|\meta{first}\verb|}-{|\meta{last}\verb|},{|\meta{first}\verb|}|,
+\end{center}
+which is the same set of slides as \meta{first}--\meta{last}.  A dash on
+either side turns one of the redundant endpoints into an open range.  So
+dashes also work when the specification is stored in a macro.
+
+\begin{warning}
+  Do not write \verb|<\ol{a}+>| or \verb|<\ol{a}.>|.  Beamer appends the
+  value of its pause counter to the slide number before the \texttt{+},
+  which gives a meaningless (and usually very long) frame.
+\end{warning}
+
+The second frame of the example presentation shows ranges and
+combinations:
+
+\lstinputlisting[language={[LaTeX]TeX}, linerange=ranges-/ranges]
+  {namedoverlays-example.tex}
+
+\medskip
+\noindent
+\slide{5}{Slide 1: \texttt{first/first sub}}\hfill
+\slide{6}{Slide 2: \texttt{first/other sub}}\\[1ex]
+\slide{7}{Slide 3: \texttt{other/first sub}}\hfill
+\slide{8}{Slide 4: \texttt{other/other sub}}
+
+\section{Using with Ti\emph{k}Z}
+\label{sec:tikz}
+
+Since \cs{ol} and \cs{olto} expand to slide numbers before Beamer reads
+the specification, they work in Ti\emph{k}Z pictures like any other
+overlay specification:
+\begin{itemize}
+\item on paths and nodes, as in \verb|\draw<\ol{x}->| or
+  \verb|\node<\ol{x}-\ol{y}>|;
+\item in keys that pass a specification to \cs{alt} or \cs{only}, such as
+  \verb|visible on=<\ol{x}>| from the \texttt{overlay-beamer-styles}
+  library of the \pkg{aobs-tikz} package;
+\item with a \cs{foreach} variable as the name, as in
+  \verb|\foreach \s in {a, b} \node<\ol{\s}> ...|, because \cs{ol}
+  expands its argument.
+\end{itemize}
+
+Pictures with the \texttt{remember picture} option work as usual.
+Ti\emph{k}Z saves their positions in the \texttt{.aux} file, so they need
+two compilations, as always.  The package does not use the \texttt{.aux}
+file: the slides of each step are computed afresh in every run, so they
+cannot change between runs and do not require extra compilations.  The
+usual caveat applies: a picture that refers to a remembered node should
+only be shown on slides where that node is drawn, for example by giving both
+the same specification \verb|<\ol{x}->|.
+
+\section{Kinds of frames}
+\label{sec:frames}
+
+Declarations are associated with frames independently of Beamer's frame
+number, so the following work as expected:
+\begin{itemize}
+\item \texttt{fragile} and \texttt{containsverbatim} frames, and frames
+  written with the \cs{frame} command instead of the \texttt{frame}
+  environment;
+\item frames with the \texttt{noframenumbering} option, and frames whose
+  number is reset, for example by \pkg{appendixnumberbeamer};
+\item hidden frames (with the overlay specification \verb|<0>|) and frames
+  left out by \cs{includeonlyframes}: they consume their declarations,
+  which therefore do not affect the next frame;
+\item article mode, with \pkg{beamerarticle} (where Beamer shows every step
+  anyway), except for the \texttt{overlays} frame option (see
+  section~\ref{sec:declaring}).
+\end{itemize}
+
+\paragraph{\cs{againframe}}
+\cs{againframe}\marg{label} repeats a frame together with the steps that
+were declared for it.  If an \cs{overlays} appears just before
+\cs{againframe}, its declarations are used instead.  An overlay
+specification given to \cs{againframe} itself, as in
+\verb|\againframe<\ol{x}>{label}|, cannot use named steps, because it is
+read outside the frame; use a number there.
+
+\paragraph{\texttt{allowframebreaks}}
+Beamer does not support overlays in frames with the
+\texttt{allowframebreaks} option, so named steps are not supported there
+either.
+
+\section{Error messages}
+\label{sec:errors}
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}
+                >{\raggedright\arraybackslash}p{0.52\linewidth}@{}}
+  \toprule
+  Message & Cause and recovery \\
+  \midrule
+  \texttt{Unknown overlay `\meta{path}'.} &
+  \cs{ol} or \cs{olto} refers to a step that was not declared for this
+  frame (often a typo).  The reference stands for slide~0, so its content
+  is never shown and the frame is not made longer (but with a dash after
+  it, as in \verb|<\ol{typo}->|, the content is shown from the first
+  slide). \\
+  \addlinespace
+  \texttt{No overlays declared for this frame.} &
+  The empty path was used in a frame without declarations.  Handled as
+  above. \\
+  \addlinespace
+  \texttt{Overlay `\meta{path}' declared more than once.} &
+  A name is repeated within one group.  The repetition is ignored and takes
+  no slide. \\
+  \addlinespace
+  \texttt{Overlay `\meta{path}' has an empty list of children.} &
+  A group has no steps, as in \verb|c={}|.  To declare a single step, omit
+  the \texttt{=}.  The group is given one slide. \\
+  \addlinespace
+  \texttt{\textbackslash overlays declares no overlays.} &
+  \verb|\overlays{}|.  The frame is given one slide. \\
+  \addlinespace
+  \texttt{Overlay name `\meta{path}' contains a slash.} &
+  Slashes separate the names of a path; to declare \texttt{b} inside
+  \texttt{a}, write \verb|a={b}|.  The declaration is ignored. \\
+  \addlinespace
+  \texttt{\textbackslash overlays cannot be used inside a frame.} &
+  Move the declaration before the frame.  It is ignored. \\
+  \addlinespace
+  \texttt{Command \meta{command} already defined.} &
+  When the package is loaded, the name of one of its commands is already
+  taken.  The other definition is kept; choose another name with a package
+  option (section~\ref{sec:names}). \\
+  \addlinespace
+  \texttt{Command \meta{command} redefined after namedoverlays was loaded.} &
+  A package loaded later redefines one of the commands.  Choose another name
+  with a package option. \\
+  \addlinespace
+  \texttt{Frame option `\meta{name}' already defined.} &
+  Another package defines the frame option.  Choose another name with the
+  \texttt{frameoption} package option. \\
+  \addlinespace
+  \texttt{Option `\meta{option}' must be a command name, not `\meta{value}'.} &
+  A package option was given something other than a name made of letters.
+  The option is ignored. \\
+  \addlinespace
+  \texttt{Overlays declared both with \textbackslash overlays and with the
+  frame option `overlays'.} &
+  (Warning.)  Both \cs{overlays} and the frame option declare steps for the
+  same frame.  The steps of \cs{overlays} come first. \\
+  \addlinespace
+  \texttt{Overlays declared after the last frame were never used.} &
+  (Warning.)  An \cs{overlays} is not followed by any frame. \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Errors in references are raised while Beamer reads the overlay
+specification.  \TeX\ then shows them with an unusual first line,
+followed by the actual message:
+\begin{codeblock}
+! Use of \??? doesn't match its definition.
+<argument> \???
+                 ! Package namedoverlays Error: Unknown overlay `c'.
+\end{codeblock}
+  Since Beamer reads the whole frame at once, the line number
+points to the end of the frame, and the error may be repeated for every
+slide.
+
+\section{Limitations}
+
+\begin{itemize}
+\item Each single step takes exactly one slide.  There is no way to
+  declare a step that takes several slides, or to leave gaps.
+\item \cs{ol} and \cs{olto} always produce ranges.  There is no command
+  that gives a single slide number, as needed for \verb|\pause[|\meta{number}\verb|]|
+  or for arithmetic such as ``the slide after \texttt{a}''.
+\item Like any overlay specification, named steps only produce slides when
+  they are used.  If the last steps of a declaration are never referred to
+  in the frame, the frame is shorter than the declaration.
+\item Beamer's incremental specifications (\texttt{+}, \texttt{.}) and
+  \cs{pause} count slides independently of named steps.  They can be used
+  in the same frame, but they know nothing about the names.
+\item To detect where frames start, the package relies on the following
+  internal macros of Beamer, which a future version of Beamer could change
+  (the package's regression tests check that they still behave as
+  expected):
+  \begin{itemize}
+  \item \cs{beamer@doseveralframes} and \cs{beamer@autobreakframe};
+  \item \cs{beamer@article@startframe} and \cs{beamer@endframe};
+  \item \cs{beamer@againname}.
+  \end{itemize}
+  It only adds code to them through \LaTeX's command hooks and does not
+  redefine any Beamer command.
+\end{itemize}
+
+\section{Command summary}
+
+\begin{center}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}
+  \toprule
+  \cs{overlays}\marg{declarations} &
+  Declare the named steps of the next frame.  Use outside frames. \\
+  \texttt{overlays=}\marg{declarations} &
+  Frame option: declare the named steps of this frame. \\
+  \cs{ol}\marg{path} &
+  The slides of step \meta{path}; empty \meta{path}: the whole frame. \\
+  \cs{olto}\marg{from}\marg{to} &
+  From the first slide of \meta{from} to the last slide of \meta{to}. \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\section{License and contact}
+
+Copyright \copyright\ 2025--2026 Arthur Azevedo de Amorim.
+
+This work may be distributed and/or modified under the conditions of the
+\LaTeX\ Project Public License, either version~1.3c of this license or (at
+your option) any later version.  The latest version of this license is at
+\url{https://www.latex-project.org/lppl.txt}.  This work has the LPPL
+maintenance status ``maintained''.
+
+The package is developed on GitHub, where bugs and suggestions can be
+reported:
+\begin{center}
+  \url{https://github.com/arthuraa/namedoverlays}
+\end{center}
+
+\section{Change history}
+
+\begin{description}
+\item[v1.0 (2026/12/09)] First public release.
+\end{description}
+
+\end{document}

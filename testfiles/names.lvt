@@ -1,0 +1,63 @@
+% Naming and referring to overlays.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+% Spaces around names are ignored, both in declarations and in references,
+% including around the slashes of a path.  Spaces inside names matter (but
+% TeX turns several spaces into one).
+\BEGINTEST{spaces around names}
+  \overlays{  first step  , second = {  a  ,  b c  } }
+  \begin{frame}\SLIDE
+    \SPEC{first step}\SPEC{ first step}\SPEC{first step }\SPEC{first   step}
+    \SPEC{second}\SPEC{ second / a }\SPEC{second/b c}\SPEC{ second/ b c }
+    \SPEC{ }
+    \SPECTO{ first step }{ second / a }
+    \TRACE{second/b c}{\ol{ second / b c }}
+  \end{frame}
+\ENDTEST
+
+% Spaces inside names are not ignored.
+\BEGINTEST{spaces inside names}
+  \overlays{first step}
+  \begin{frame}\SLIDE
+    \SPEC{firststep}
+  \end{frame}
+\ENDTEST
+
+% Numeric names work.
+\BEGINTEST{numeric names}
+  \overlays{1, 2={1, 2}}
+  \begin{frame}\SLIDE
+    \SPEC{1}\SPEC{2}\SPEC{2/1}\SPEC{2/2}
+  \end{frame}
+\ENDTEST
+
+% Beamer decides how many slides a frame has by looking at the overlay
+% specifications that are actually used.  Declared leaves that are never
+% referenced do not produce slides.
+% KNOWN LIMITATION: arguably, the frame should have as many slides as declared
+% leaves.  Currently, it has two slides.
+\BEGINTEST{unreferenced trailing leaves}
+  \overlays{a, b, c, d}
+  \begin{frame}\SLIDE
+    \TRACE{b}{\ol{b}}
+  \end{frame}
+\ENDTEST
+
+% \ol yields a range, so it cannot be combined with Beamer's own syntax for
+% open ranges, and there is no command that yields a single slide number.
+% The open range must be written with \olto and an empty second argument.
+\BEGINTEST{open ranges}
+  \overlays{a, b, c}
+  \begin{frame}\SLIDE
+    \SPECTO{b}{}\SPECTO{}{b}
+    \TRACE{b ->}{\olto{b}{}}
+    \TRACE{-> b}{\olto{}{b}}
+  \end{frame}
+\ENDTEST
+
+\END
