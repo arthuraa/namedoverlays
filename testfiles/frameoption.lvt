@@ -31,13 +31,28 @@
   \againframe{pq}
 \ENDTEST
 
-% Declarations with \overlays before the frame come first.
+% Declarations with \overlays before the frame come first, with a warning
+% (once, even for fragile frames).
 \BEGINTEST{option together with \overlays}
   \overlays{before}
   \begin{frame}[overlays={after}]\SLIDE
     \SPEC{before}\SPEC{after}
     \TRACE{after}{\ol{after}}
   \end{frame}
+  \overlays{before}
+  \begin{frame}[fragile, overlays={after}]\SLIDE
+    \SPEC{after}
+  \end{frame}
+\ENDTEST
+
+% \overlays before \againframe replaces the declarations of a frame declared
+% with the option, without a warning.
+\BEGINTEST{\againframe of a frame with the option}
+  \begin{frame}[overlays={m, n}, label=mn]\SLIDE
+    \SPEC{n}
+  \end{frame}
+  \overlays{k, m, n}
+  \againframe{mn}
 \ENDTEST
 
 % Hidden and excluded frames use up their option, as they do with

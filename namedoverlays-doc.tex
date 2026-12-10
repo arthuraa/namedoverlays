@@ -256,9 +256,10 @@ Instead of \cs{overlays}, the declarations can be given as a frame option:
 \end{frame}
 \end{codeblock}
 This works with every kind of frame, including \texttt{fragile} frames and
-the \cs{frame} command: \verb|\frame[overlays={a, b}]{...}|.  If
-\cs{overlays} is also used before the frame, its steps come first, followed
-by those of the option.
+the \cs{frame} command: \verb|\frame[overlays={a, b}]{...}|.  Use
+either the option or \cs{overlays} for a given frame.  If both are used, the
+steps of \cs{overlays} come first, followed by those of the option, and a
+warning is issued, since this is probably a mistake.
 
 \begin{warning}
   In article mode (\pkg{beamerarticle}), Beamer ignores frame options, so
@@ -425,6 +426,11 @@ either.
   \texttt{Option `\meta{option}' must be a command name, not `\meta{value}'.} &
   A package option was given something other than a name made of letters.
   The option is ignored. \\
+  \addlinespace
+  \texttt{Overlays declared both with \textbackslash overlays and with the
+  frame option `overlays'.} &
+  (Warning.)  Both \cs{overlays} and the frame option declare steps for the
+  same frame.  The steps of \cs{overlays} come first. \\
   \addlinespace
   \texttt{Overlays declared after the last frame were never used.} &
   (Warning.)  An \cs{overlays} is not followed by any frame. \\

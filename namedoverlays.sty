@@ -175,6 +175,7 @@
 % precedence.
 \def\namedoverlays@startframe{%
   \ifx\namedoverlays@option\@empty\else%
+    \ifx\namedoverlays@pending\@empty\else\namedoverlays@warnboth\fi%
     \expandafter\g@addto@macro\expandafter\namedoverlays@pending
       \expandafter{\namedoverlays@option,}%
     \gdef\namedoverlays@option{}%
@@ -282,6 +283,17 @@
 \msg_new:nnnn { namedoverlays } { empty-declaration }
   { \__namedoverlays_name:n { overlays }~declares~no~overlays. }
   { The~frame~is~treated~as~having~a~single~slide. }
+% Using both \overlays and the frame option for one frame is allowed (the
+% steps of \overlays come first), but is probably a mistake, for example an
+% \overlays left over from an earlier version of the frame.
+\msg_new:nnn { namedoverlays } { both }
+  {
+    Overlays~declared~both~with~\__namedoverlays_name:n { overlays }~and~
+    with~the~frame~option~`\g__namedoverlays_frameoption_str'.~The~steps~
+    of~\__namedoverlays_name:n { overlays }~come~first.
+  }
+\cs_new_protected:Npn \namedoverlays@warnboth
+  { \msg_warning:nn { namedoverlays } { both } }
 
 % Declarations
 % ------------

@@ -90,6 +90,7 @@ l. ...  \againframe{pq}
 ============================================================
 TEST 4: option together with \overlays 
 ============================================================
+Package namedoverlays Warning: Overlays declared both with \overlays and with the frame option `overlays'. The steps of \overlays come first.
 --- frame 6, slide 1
 ol(before) = {1},{1}-{1},{1}
 ol(after) = {2},{2}-{2},{2}
@@ -99,11 +100,37 @@ ol(after) = {2},{2}-{2},{2}
  on: after
 [13
 ]
-============================================================
-============================================================
-TEST 5: hidden frame
-============================================================
+Package namedoverlays Warning: Overlays declared both with \overlays and with the frame option `overlays'. The steps of \overlays come first.
+(frameoption.vrb
 --- frame 7, slide 1
+ol(after) = {2},{2}-{2},{2}
+) [14
+]
+============================================================
+============================================================
+TEST 5: \againframe of a frame with the option
+============================================================
+--- frame 8, slide 1
+ol(n) = {2},{2}-{2},{2}
+[15
+]
+pdfTeX warning (ext4): destination with the same identifier (name{mn<1>}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{mn}
+pdfTeX warning (ext4): destination with the same identifier (name{mn}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l. ...  \againframe{mn}
+--- frame 9, slide 1
+ol(n) = {3},{3}-{3},{3}
+[16
+]
+============================================================
+============================================================
+TEST 6: hidden frame
+============================================================
+--- frame 10, slide 1
 ! Use of \??? doesn't match its definition.
 <argument> \???  
                  ! Package namedoverlays Error: Unknown overlay `h'.
@@ -121,21 +148,21 @@ put `1' after `\a', since control sequence names are
 made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
 ol(h) = {0},{0}-{0},{0}
-[14
+[17
 ]
 ============================================================
 ============================================================
-TEST 6: containsverbatim
+TEST 7: containsverbatim
 ============================================================
---- frame 8, slide 1
+--- frame 11, slide 1
 ol(cv) = {1},{1}-{1},{1}
-[15
+[18
 ]
---- frame 9, slide 1
+--- frame 12, slide 1
 ol(cv2) = {2},{2}-{2},{2}
-[16
+[19
 ]
---- frame 10, slide 1
+--- frame 13, slide 1
 ! Use of \??? doesn't match its definition.
 <argument> \???  
                  ! Package namedoverlays Error: Unknown overlay `cv'.
@@ -153,6 +180,6 @@ put `1' after `\a', since control sequence names are
 made up of letters only. The macro here has not been
 followed by the required stuff, so I'm ignoring it.
 ol(cv) = {0},{0}-{0},{0}
-[17
+[20
 ]
 ============================================================
