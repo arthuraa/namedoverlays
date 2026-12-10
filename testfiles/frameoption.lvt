@@ -1,0 +1,67 @@
+% The "overlays" frame option.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+\begin{document}
+\START
+
+\BEGINTEST{ordinary frame}
+  \begin{frame}[overlays={a, b={c, d}}]\SLIDE
+    \SPEC{a}\SPEC{b}\SPEC{}
+    \TRACE{b/d}{\ol{b/d}}
+  \end{frame}
+  % Nothing is left over for the next frame.
+  \begin{frame}\SLIDE
+    \SPEC{a}
+  \end{frame}
+\ENDTEST
+
+% Beamer processes the options of fragile frames twice.
+\BEGINTEST{fragile frame}
+  \begin{frame}[fragile, overlays={x, y, z}]\SLIDE
+    \SPEC{x}\SPEC{z}\SPEC{}
+    \TRACE{z}{\ol{z}}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{frame command, title, label}
+  \frame[overlays={p, q}, label=pq]{\frametitle{T}\SLIDE
+    \SPEC{q}\TRACE{q}{\ol{q}}}
+  \againframe{pq}
+\ENDTEST
+
+% Declarations with \overlays before the frame come first.
+\BEGINTEST{option together with \overlays}
+  \overlays{before}
+  \begin{frame}[overlays={after}]\SLIDE
+    \SPEC{before}\SPEC{after}
+    \TRACE{after}{\ol{after}}
+  \end{frame}
+\ENDTEST
+
+% Hidden and excluded frames use up their option, as they do with
+% \overlays.
+\BEGINTEST{hidden frame}
+  \begin{frame}<0>[overlays={h}]\SLIDE
+  \end{frame}
+  \begin{frame}\SLIDE
+    \SPEC{h}
+  \end{frame}
+\ENDTEST
+
+% [containsverbatim] frames are typeset differently: with one slide, or
+% with several (when an overlay specification asks for more).
+\BEGINTEST{containsverbatim}
+  \begin{frame}[containsverbatim, overlays={cv}]\SLIDE
+    \SPEC{cv}
+  \end{frame}
+  \begin{frame}[containsverbatim, overlays={cv1, cv2}]\SLIDE
+    \SPEC{cv2}\TRACE{cv2}{\ol{cv2}}
+  \end{frame}
+  \begin{frame}\SLIDE
+    \SPEC{cv}
+  \end{frame}
+\ENDTEST
+
+\END

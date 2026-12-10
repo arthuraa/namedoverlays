@@ -204,6 +204,28 @@ declares the following steps:
   the frame rather than to the \cs{overlays} line.
 \end{itemize}
 
+\subsection{The \texttt{overlays} frame option}
+
+Instead of \cs{overlays}, the declarations can be given as a frame option:
+\begin{codeblock}
+\begin{frame}[overlays={intro, proof={base case, inductive step}}]
+  ...
+\end{frame}
+\end{codeblock}
+This works with every kind of frame, including \texttt{fragile} frames and
+the \cs{frame} command: \verb|\frame[overlays={a, b}]{...}|.  If
+\cs{overlays} is also used before the frame, its steps come first, followed
+by those of the option.
+
+\begin{warning}
+  In article mode (\pkg{beamerarticle}), Beamer ignores frame options, so
+  the \texttt{overlays} option has no effect there.  References in frames
+  without declarations then stand for slide~0 without reporting an error.
+  This does no harm, because article mode shows the content of every
+  overlay anyway, but typos in those frames are only reported in
+  presentation mode.  Use \cs{overlays} if you want them checked in both.
+\end{warning}
+
 \section{Referring to overlays}
 \label{sec:referring}
 
@@ -279,15 +301,17 @@ combinations:
 Declarations are associated with frames independently of Beamer's frame
 number, so the following work as expected:
 \begin{itemize}
-\item \texttt{fragile} frames, and frames written with the \cs{frame}
-  command instead of the \texttt{frame} environment;
+\item \texttt{fragile} and \texttt{containsverbatim} frames, and frames
+  written with the \cs{frame} command instead of the \texttt{frame}
+  environment;
 \item frames with the \texttt{noframenumbering} option, and frames whose
   number is reset, for example by \pkg{appendixnumberbeamer};
 \item hidden frames (with the overlay specification \verb|<0>|) and frames
   left out by \cs{includeonlyframes}: they consume their declarations,
   which therefore do not affect the next frame;
 \item article mode, with \pkg{beamerarticle} (where Beamer shows every step
-  anyway).
+  anyway), except for the \texttt{overlays} frame option (see
+  section~\ref{sec:declaring}).
 \end{itemize}
 
 \paragraph{\cs{againframe}}
@@ -395,6 +419,8 @@ slide.
   \toprule
   \cs{overlays}\marg{declarations} &
   Declare the named steps of the next frame.  Use outside frames. \\
+  \texttt{overlays=}\marg{declarations} &
+  Frame option: declare the named steps of this frame. \\
   \cs{ol}\marg{path} &
   The slides of step \meta{path}; empty \meta{path}: the whole frame. \\
   \cs{olto}\marg{from}\marg{to} &

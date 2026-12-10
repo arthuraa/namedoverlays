@@ -22,4 +22,20 @@
   \frame{\SPEC{x}}
 \ENDTEST
 
+% Frame options are ignored in article mode, so the "overlays" option has no
+% effect.  References in frames without declarations then quietly stand for
+% slide 0; the content is shown anyway, as for any overlay specification in
+% article mode.  Typos in frames with declarations are still reported.
+\BEGINTEST{frame option in article mode}
+  \begin{frame}[overlays={o1, o2}]
+    \SPEC{o2}\SPEC{}
+    \only<\ol{o2}>{\TYPE{only o2}}%
+    \only<\ol{o1}->{\TYPE{only o1-}}%
+  \end{frame}
+  \overlays{d}
+  \begin{frame}
+    \SPEC{d}\SPEC{typo}
+  \end{frame}
+\ENDTEST
+
 \END

@@ -11,23 +11,31 @@ only a
 only a-
 only -b
 ol(x) = {1},{1}-{1},{1}
-! Use of \??? doesn't match its definition.
-<argument> \???  
-                 ! Package namedoverlays Error: Unknown overlay `x'.
-l. ...  \frame{\SPEC{x}
-                      }
-If you say, e.g., `\def\a1{...}', then you must always
-put `1' after `\a', since control sequence names are
-made up of letters only. The macro here has not been
-followed by the required stuff, so I'm ignoring it.
-! Use of \??? doesn't match its definition.
-<argument> \???  
-                 ! Package namedoverlays Error: Unknown overlay `x'.
-l. ...  \frame{\SPEC{x}
-                      }
-If you say, e.g., `\def\a1{...}', then you must always
-put `1' after `\a', since control sequence names are
-made up of letters only. The macro here has not been
-followed by the required stuff, so I'm ignoring it.
 ol(x) = {0},{0}-{0},{0}
+============================================================
+============================================================
+TEST 2: frame option in article mode
+============================================================
+ol(o2) = {0},{0}-{0},{0}
+ol() = {0},{0}-{0},{0}
+only o2
+only o1-
+ol(d) = {1},{1}-{1},{1}
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `typo'.
+l. ...    \SPEC{d}\SPEC{typo}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+! Use of \??? doesn't match its definition.
+<argument> \???  
+                 ! Package namedoverlays Error: Unknown overlay `typo'.
+l. ...    \SPEC{d}\SPEC{typo}
+If you say, e.g., `\def\a1{...}', then you must always
+put `1' after `\a', since control sequence names are
+made up of letters only. The macro here has not been
+followed by the required stuff, so I'm ignoring it.
+ol(typo) = {0},{0}-{0},{0}
 ============================================================

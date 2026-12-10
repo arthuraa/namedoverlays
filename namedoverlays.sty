@@ -67,6 +67,14 @@
 \gdef\overlay@frameid{none}
 % Declarations waiting for the next frame.
 \gdef\overlay@pending{}
+% Declarations given by the "overlays" option of the frame being started.
+\gdef\overlay@option{}
+
+% The frame option "overlays={...}" declares overlays for its own frame.
+% Beamer processes the options of fragile frames twice, both times before
+% the frame starts, so the option only records its value (instead of queueing
+% it, as \overlays does), and \overlay@startframe queues it.
+\define@key{beamerframe}{overlays}{\gdef\overlay@option{#1}}
 
 % \overlay@startframe runs once at the start of every frame, after the frame
 % options have been processed (see the hooks below).  It binds the pending
@@ -79,6 +87,11 @@
 % recorded identifier.  Declarations made just before \againframe take
 % precedence.
 \def\overlay@startframe{%
+  \ifx\overlay@option\@empty\else%
+    \expandafter\g@addto@macro\expandafter\overlay@pending
+      \expandafter{\overlay@option,}%
+    \gdef\overlay@option{}%
+  \fi%
   \ifx\overlay@pending\@empty%
     \gdef\overlay@frameid{none}%
     \ifx\beamer@againname\@empty\else%
@@ -104,18 +117,35 @@
 % Every frame, including hidden frames, frames excluded by
 % \includeonlyframes, and the second pass of fragile frames (but not their
 % first pass, which only writes the body to a file), is typeset by exactly one
-% call to \beamer@doseveralframes, or to \beamer@autobreakframe for
-% [allowframebreaks].  These are Beamer internals; the regression tests check
+% call to \beamer@doseveralframes, to \beamer@autobreakframe for
+% [allowframebreaks], or to one of the commands for [containsverbatim] below.  These are Beamer internals; the regression tests check
 % that this still holds.
 \AddToHook{cmd/beamer@doseveralframes/before}{\overlay@startframe}
 \AddToHook{cmd/beamer@doseveralframes/after}{\gdef\overlay@frameid{none}}
 \AddToHook{cmd/beamer@autobreakframe/before}{\overlay@startframe}
+% Frames with [containsverbatim] go through \beamer@dosingleframe instead, or
+% \beamer@donoframe if they have a single slide.  All frames end with
+% \beamer@reseteecodes.  (In article mode, \beamer@dosingleframe is a
+% different command, which calls \beamer@article@startframe below.)
+\@ifclassloaded{beamer}{%
+  \AddToHook{cmd/beamer@dosingleframe/before}{\overlay@startframe}%
+  \AddToHook{cmd/beamer@donoframe/before}{\overlay@startframe}%
+  \AddToHook{cmd/beamer@reseteecodes/after}{\gdef\overlay@frameid{none}}%
+}{}
 % In article mode (beamerarticle), every frame goes through
 % \beamer@article@startframe instead, and ends with \beamer@endframe.  Frame
 % labels are not processed in this mode (and \againframe does nothing), so we
 % ignore them.
+%
+% Frame options are ignored in article mode, so a frame declared with the
+% "overlays" option has no declarations there.  Since overlay specifications
+% have no effect in article mode either, a frame without declarations gets
+% the identifier "quiet", for which \overlay@lookup returns 0 without an
+% error (see "Lookup" below).
 \AddToHook{cmd/beamer@article@startframe/before}{%
-  {\let\beamer@againname\@empty\overlay@startframe}}
+  {\let\beamer@againname\@empty\overlay@startframe}%
+  \def\@tempa{none}%
+  \ifx\overlay@frameid\@tempa\gdef\overlay@frameid{quiet}\fi}
 \AddToHook{cmd/beamer@endframe/after}{\gdef\overlay@frameid{none}}
 
 % Warn about declarations that were never used.
@@ -335,12 +365,17 @@
       }
   }
 % \overlay@lookup{csname}{path} expands to the value stored in \csname, or
-% reports that "path" is unknown.
+% reports that "path" is unknown and returns 0 (silently, in frames without
+% declarations in article mode).
 \cs_new:Npn \overlay@lookup #1#2
   {
     \cs_if_exist:cTF {#1}
       { \use:c {#1} }
-      { \overlay@unknown {#2} 0 }
+      {
+        \str_if_eq:eeF { \overlay@frameid } { quiet }
+          { \overlay@unknown {#2} }
+        0
+      }
   }
 
 % \__nol_range:nn{first}{last} is the specification used by \ol and \olto.
