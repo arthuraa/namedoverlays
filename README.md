@@ -23,7 +23,10 @@ name:
 \end{frame}
 ```
 
-Slide numbers are computed from the declaration.  See the documentation,
+Slide numbers are computed from the declaration.  The declarations can also
+be given as a frame option, `\begin{frame}[overlays={...}]`.  If the command
+names clash with another package, package options choose other ones, as in
+`\usepackage[ol=step, olto=steps]{namedoverlays}`.  See the documentation,
 `namedoverlays-doc.pdf`, for details.
 
 ## Contents
@@ -36,7 +39,7 @@ Slide numbers are computed from the declaration.  See the documentation,
 
 ## Requirements
 
-The Beamer class and a LaTeX kernel dated 2021/06/01 or later.
+The Beamer class and a LaTeX kernel dated 2022/06/01 or later.
 
 ## Installation
 

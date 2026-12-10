@@ -69,8 +69,7 @@ TEST 5: \protect \overlays \space inside a frame
 ============================================================
 --- frame 6, slide 1
 ! Package namedoverlays Error: \overlays cannot be used inside a frame.
-See the namedoverlays package documentation for explanation.
-Type  H <return>  for immediate help.
+For immediate help type H <return>.
  ...                                              
 l. ...  \end{frame}
 Move it just before the frame to which it applies.
@@ -78,8 +77,7 @@ Move it just before the frame to which it applies.
 ]
 --- frame 6, slide 2
 ! Package namedoverlays Error: \overlays cannot be used inside a frame.
-See the namedoverlays package documentation for explanation.
-Type  H <return>  for immediate help.
+For immediate help type H <return>.
  ...                                              
 l. ...  \end{frame}
 Move it just before the frame to which it applies.

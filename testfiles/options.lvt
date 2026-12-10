@@ -1,0 +1,20 @@
+% Name clashes and invalid package options.
+\input{regression-test}
+\documentclass{beamer}
+\START
+% \ol is already taken (as by statex), \olto is left undefined on purpose,
+% and "x y" is not a command name.
+\newcommand\ol{\overline}
+\usepackage[olto=, overlays=x y]{namedoverlays}
+\input{nolpreamble}
+% A package loaded later redefines \overlays (as beamerprosper does).
+\def\overlays#1#2{#2}
+\makeatletter
+\newcommand\SHOW[1]{\TYPE{\string#1: \meaning#1}}
+\begin{document}
+
+\BEGINTEST{resulting definitions}
+  \SHOW\ol\SHOW\olto\SHOW\overlays
+\ENDTEST
+
+\END

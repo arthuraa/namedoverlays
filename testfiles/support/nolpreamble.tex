@@ -1,0 +1,10 @@
+% Helpers for tests of errors raised in the preamble.  \START must come
+% before \usepackage{namedoverlays} for its errors to be logged; this file,
+% input right after \usepackage, stops logging until \begin{document},
+% except while namedoverlays runs its own \begin{document} checks.
+\OMIT
+\AddToHook{begindocument}[nol-test/on]{\TIMO}
+\DeclareHookRule{begindocument}{nol-test/on}{before}{namedoverlays}
+\AddToHook{begindocument}[nol-test/off]{\OMIT}
+\DeclareHookRule{begindocument}{nol-test/off}{after}{namedoverlays}
+\AddToHook{begindocument/end}{\TIMO}

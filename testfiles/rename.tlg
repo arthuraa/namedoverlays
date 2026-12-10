@@ -1,0 +1,49 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: default names are not defined
+============================================================
+\ol: undefined
+\olto: undefined
+\overlays: undefined
+\step: defined
+\steps: defined
+\declare: defined
+============================================================
+============================================================
+TEST 2: renamed commands
+============================================================
+step(b) = macro:->{3},{2}-{3},{2}
+steps(a, b/c) = macro:->{2},{1}-{2},{1}
+[1
+] [2
+]
+ slide 3: b/d
+[3
+]
+============================================================
+============================================================
+TEST 3: renamed frame option
+============================================================
+[4
+]
+ slide 2: y
+[5
+]
+============================================================
+============================================================
+TEST 4: messages
+============================================================
+! Package namedoverlays Error: \declare declares no overlays.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+The frame is treated as having a single slide.
+! Package namedoverlays Error: \declare cannot be used inside a frame.
+For immediate help type H <return>.
+ ...                                              
+l. ...  \end{frame}
+Move it just before the frame to which it applies.
+[6
+]
+============================================================

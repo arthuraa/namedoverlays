@@ -1,0 +1,21 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+(namedoverlays.sty
+Package: namedoverlays ....-..-.. v... Named overlays for Beamer
+\overlay@lastid=\count...
+\g__nol_slide_int=\count...
+\g__nol_errors_int=\count...
+\l__nol_errors_int=\count...
+! Package namedoverlays Error: Frame option `overlays' already defined.
+For immediate help type H <return>.
+ ...                                              
+l. ...  }
+Another package already defines the frame option `overlays', so namedoverlays does not define it. To use another name, load the package with the option frameoption=<name>.
+) (nolpreamble.tex
+============================================================
+TEST 1: other package's option is kept
+============================================================
+other overlays option: a
+[1
+]
+============================================================

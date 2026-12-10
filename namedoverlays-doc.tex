@@ -126,9 +126,52 @@ Load the package in the preamble of a Beamer presentation:
 \begin{codeblock}
 \usepackage{namedoverlays}
 \end{codeblock}
-The package has no options.  It requires the Beamer class (it also works in
-article mode with \pkg{beamerarticle}; see section~\ref{sec:frames}) and a
-\LaTeX\ kernel dated 2021/06/01 or later.
+It requires the Beamer class (it also works in article mode with
+\pkg{beamerarticle}; see section~\ref{sec:frames}) and a \LaTeX\ kernel
+dated 2022/06/01 or later.
+
+\subsection{Choosing the names of the commands}
+\label{sec:names}
+
+The package defines the commands \cs{overlays}, \cs{ol} and \cs{olto}, and
+the frame option \texttt{overlays}.  Other packages use some of these names:
+\cs{ol} is an overline in \pkg{statex} and \pkg{statex2} and a keyword in
+\pkg{cryptocode}, and \cs{overlays} is defined by \pkg{beamerprosper} and
+\pkg{texpower}.  The package never overwrites an existing command.  If a
+name is already taken when the package is loaded, it reports an error such
+as
+\begin{codeblock}
+! Package namedoverlays Error: Command \ol already defined.
+\end{codeblock}
+and leaves the other definition in place.  If a package loaded later
+redefines one of the commands, an error is reported at
+\verb|\begin{document}|.
+
+The following package options choose other names.  Give the name of the
+command \emph{without} a backslash (\LaTeX\ expands package options, so a
+command that is not defined yet cannot appear in them).  An empty value
+leaves the command undefined.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  Option & Default \\
+  \midrule
+  \texttt{overlays=}\meta{name} & \cs{overlays} \\
+  \texttt{ol=}\meta{name}       & \cs{ol} \\
+  \texttt{olto=}\meta{name}     & \cs{olto} \\
+  \texttt{frameoption=}\meta{name} & frame option \texttt{overlays} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+For example,
+\begin{codeblock}
+\usepackage[ol=step, olto=steps, overlays=declare]{namedoverlays}
+\end{codeblock}
+defines \cs{step}, \cs{steps} and \cs{declare} instead of \cs{ol},
+\cs{olto} and \cs{overlays}.  The rest of this documentation uses the
+default names.  Messages from the package use the names you chose.
 
 \section{Declaring overlays}
 \label{sec:declaring}
@@ -365,6 +408,23 @@ either.
   \addlinespace
   \texttt{\textbackslash overlays cannot be used inside a frame.} &
   Move the declaration before the frame.  It is ignored. \\
+  \addlinespace
+  \texttt{Command \meta{command} already defined.} &
+  When the package is loaded, the name of one of its commands is already
+  taken.  The other definition is kept; choose another name with a package
+  option (section~\ref{sec:names}). \\
+  \addlinespace
+  \texttt{Command \meta{command} redefined after namedoverlays was loaded.} &
+  A package loaded later redefines one of the commands.  Choose another name
+  with a package option. \\
+  \addlinespace
+  \texttt{Frame option `\meta{name}' already defined.} &
+  Another package defines the frame option.  Choose another name with the
+  \texttt{frameoption} package option. \\
+  \addlinespace
+  \texttt{Option `\meta{option}' must be a command name, not `\meta{value}'.} &
+  A package option was given something other than a name made of letters.
+  The option is ignored. \\
   \addlinespace
   \texttt{Overlays declared after the last frame were never used.} &
   (Warning.)  An \cs{overlays} is not followed by any frame. \\
