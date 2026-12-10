@@ -339,6 +339,32 @@ combinations:
 \slide{7}{Slide 3: \texttt{other/first sub}}\hfill
 \slide{8}{Slide 4: \texttt{other/other sub}}
 
+\section{Using with Ti\emph{k}Z}
+\label{sec:tikz}
+
+Since \cs{ol} and \cs{olto} expand to slide numbers before Beamer reads
+the specification, they work in Ti\emph{k}Z pictures like any other
+overlay specification:
+\begin{itemize}
+\item on paths and nodes, as in \verb|\draw<\ol{x}->| or
+  \verb|\node<\ol{x}-\ol{y}>|;
+\item in keys that pass a specification to \cs{alt} or \cs{only}, such as
+  \verb|visible on=<\ol{x}>| from the \texttt{overlay-beamer-styles}
+  library of the \pkg{aobs-tikz} package;
+\item with a \cs{foreach} variable as the name, as in
+  \verb|\foreach \s in {a, b} \node<\ol{\s}> ...|, because \cs{ol}
+  expands its argument.
+\end{itemize}
+
+Pictures with the \texttt{remember picture} option work as usual.
+Ti\emph{k}Z saves their positions in the \texttt{.aux} file, so they need
+two compilations, as always.  The package does not use the \texttt{.aux}
+file: the slides of each step are computed afresh in every run, so they
+cannot change between runs and do not require extra compilations.  The
+usual caveat applies: a picture that refers to a remembered node should
+only be shown on slides where that node is drawn, for example by giving both
+the same specification \verb|<\ol{x}->|.
+
 \section{Kinds of frames}
 \label{sec:frames}
 

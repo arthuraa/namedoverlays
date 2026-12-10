@@ -1,0 +1,66 @@
+% Named steps in TikZ pictures.
+\input{regression-test}
+\documentclass{beamer}
+\usepackage{tikz}
+\usepackage{namedoverlays}
+\input{nolhelpers}
+% Overlay specifications in keys, passed on to \alt and \only, as in the
+% overlay-beamer-styles library.
+\tikzset{
+  alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
+  onslide/.code args={<#1>#2}{\only<#1>{\pgfkeysalso{#2}}},
+  log/.code={\TYPE{  on: #1}},
+  nolog/.code={},
+}
+\begin{document}
+\START
+
+\BEGINTEST{paths and nodes}
+  \overlays{a, b, c}
+  \begin{frame}\SLIDE
+    \begin{tikzpicture}
+      \node<\ol{b}-> {\TYPE{  on: node b-}};
+      \path<\ol{a}-\ol{b}> (0,0) -- (1,0) \pgfextra{\TYPE{  on: path a-b}};
+      \uncover<\ol{c}>{\TYPE{  on: uncover c}}
+    \end{tikzpicture}
+  \end{frame}
+\ENDTEST
+
+\BEGINTEST{specifications in keys}
+  \overlays{a, b, c}
+  \begin{frame}\SLIDE
+    \begin{tikzpicture}
+      \path[alt={<\ol{a},\ol{c}>{log=alt a or c}{nolog}}];
+      \path[onslide={<-\ol{b}>{log=onslide -b}}];
+    \end{tikzpicture}
+  \end{frame}
+\ENDTEST
+
+% \ol expands its argument, so a \foreach variable can name the step.
+\BEGINTEST{\foreach}
+  \overlays{a, b, c}
+  \begin{frame}\SLIDE
+    \begin{tikzpicture}
+      \foreach \s in {a, b, c}
+        \node<\ol{\s}> {\TYPE{  on: \s}};
+    \end{tikzpicture}
+  \end{frame}
+\ENDTEST
+
+% Pictures that refer to each other with remember picture.  The positions
+% live in the .aux file, but the slides on which each part appears do not
+% depend on it.
+\BEGINTEST{remember picture}
+  \overlays{a, b}
+  \begin{frame}\SLIDE
+    \only<\ol{b}>{%
+      \tikz[remember picture] \node (target) {\TYPE{  on: target}};}
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw<\ol{b}> (0,0) -- (target.center) \pgfextra{\TYPE{  on: arrow}};
+    \end{tikzpicture}
+  \end{frame}
+\ENDTEST
+
+% Rerun warnings caused by the positions in the .aux file.
+\OMIT
+\end{document}
